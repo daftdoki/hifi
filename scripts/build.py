@@ -16,6 +16,9 @@ HOST = (
     '<!doctype html><html lang="en"><head><meta charset="utf-8">'
     '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
     "<title>{title}</title>"
+    # Not in the host skeleton: tells the browser and dark-mode extensions (Noir on iOS repainted the scene) that
+    # the page is dark already.
+    '<meta name="color-scheme" content="dark"><meta name="theme-color" content="#06090e">'
     "<style>:root{{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);"
     "padding-bottom:env(safe-area-inset-bottom,0px)}}html{{scroll-padding-top:env(safe-area-inset-top,0px)}}"
     "body{{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}}"
