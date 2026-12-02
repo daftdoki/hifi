@@ -186,6 +186,14 @@ button:focus-visible { outline: 1px solid var(--glow); outline-offset: 2px; }
   .faces .fr span { grid-column: 1 / -1; padding: 5px 0 0; }
   .faces .fr:first-child span { padding-top: 0; }
 }
+/* the maker's figures: a label column and a value column; in a narrow card the value goes under its label */
+.figs { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 4px 14px; margin: 0; font-size: 13.5px; }
+.figs + .figs { margin-top: -4px; padding-top: 10px; border-top: 1px solid var(--hair); }
+.figs dt { font: 500 10.5px var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); padding-top: 4px; }
+.figs dd { margin: 0; }
+.figs .cap { grid-column: 1 / -1; font: 600 12px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.figs .src { grid-column: 1 / -1; font: 11.5px var(--mono); color: var(--faint); margin-top: 2px; }
+@container (max-width: 400px) { .figs { grid-template-columns: minmax(0, 1fr); gap: 0; } .figs dd { margin-bottom: 5px; } }
 .btn { padding: 5px 10px 4px; border: 1px solid var(--line); border-bottom-width: 2px; }
 .btn[aria-pressed="true"] { border-color: var(--line); border-bottom-color: var(--glow); }
 .hint { font: 12px var(--mono); color: var(--faint); }
@@ -233,18 +241,18 @@ const UNITS = {
     tiles: [["Finish", "Black, carbon top plate"], ["Tonearm", "Supatrac Nighthawk, black"], ["Cartridge", "Lyra Atlas Lambda SL"], ["Platter", "Vacuum hold-down"], ["Feeds", "P10 input: Helix Two"]] },
   vac: { name: "Vacuum pump and turntable power supply", model: "Helix Vacuum", maker: "Dohmann", w: 432, d: 420, h: 150, kg: "14 kg", src: DOH, kind: "vac",
     tiles: [["Role", "Vacuum pump + turntable power"], ["Pump", "Off during playback"], ["Faceplate", "Black"]] },
-  p10: { name: "Phono", model: "P10", maker: "CH", w: 440, d: 440, h: 133, kg: "19 kg + 23 kg supply", src: CH, kind: "ch", ctl: "buttons", acc: "orange", rear: "p10",
+  p10: { name: "Phono", model: "P10", maker: "CH", w: 440, d: 440, h: 133, kg: "20 kg + 23 kg supply", src: CH, kind: "ch", ctl: "buttons", acc: "orange", rear: "p10",
     disp: { tl: "STEREO", tr: "+12 dB", big: "HELIX TWO", bl: "CURRENT INPUT", br: "SUBSONIC OFF" },
     tiles: [["Input", "Helix Two"], ["Gain", "12.0 dB"], ["Subsonic", "Off"], ["Neumann pole", "Off"]] },
   p10p: { of: "p10", name: "Phono power supply", model: "P10", maker: "CH", w: 440, d: 440, h: 133, kg: "23 kg", src: CH, kind: "ch", ctl: "window", rear: "psu", tiles: [["Feeds", "P10 phono stage"], ["Link", "Two umbilicals"], ["Shelf", "Same stand as the P10"]] },
-  l10: { name: "Preamp", model: "L10", maker: "CH", w: 440, d: 440, h: 133, kg: "19 kg + 23 kg supply", src: CH, kind: "ch", ctl: "knob", acc: "orange", rear: "l10",
+  l10: { name: "Preamp", model: "L10", maker: "CH", w: 440, d: 440, h: 133, kg: "20 kg + 23 kg supply", src: CH, kind: "ch", ctl: "knob", acc: "orange", rear: "l10",
     disp: { tl: "STEREO", tr: "−99.5 dB", big: "C1.2 DAC", bl: "DIRECT COUPLING", br: "High-Z", flag: "MUTE" },
     tiles: [["Input", "C1.2 DAC"], ["Volume", "−99.5 dB"], ["Muted", "Yes"], ["Coupling", "Direct · High-Z"]] },
   l10p: { of: "l10", name: "Preamp power supply", model: "L10", maker: "CH", w: 440, d: 440, h: 133, kg: "23 kg", src: CH, kind: "ch", ctl: "window", rear: "psu", tiles: [["Feeds", "L10 preamp"], ["Link", "Two umbilicals"], ["Shelf", "Other stand from the L10"]] },
-  d15: { name: "CD/SACD", model: "D1.5", maker: "CH", w: 440, d: 440, h: 133, kg: "22 kg", src: CH, kind: "ch", ctl: "knob", acc: "orange", rear: "d15",
+  d15: { name: "CD/SACD", model: "D1.5", maker: "CH", w: 440, d: 440, h: 133, kg: "27 kg", src: CH, kind: "ch", ctl: "knob", acc: "orange", rear: "d15",
     disp: { tl: "SACD", tr: "SYNC 75", big: "4 / 4", bl: "STOPPED", br: "REPEAT OFF" },
     tiles: [["Transport", "Stopped"], ["Track", "4 of 4"], ["Layer", "SACD"], ["Clock", "Sync 75"]] },
-  c12: { name: "DAC", model: "C1.2", maker: "CH", w: 440, d: 440, h: 133, kg: "20 kg", src: CH, kind: "ch", ctl: "knob", acc: "orange", rear: "c12",
+  c12: { name: "DAC", model: "C1.2", maker: "CH", w: 440, d: 440, h: 133, kg: "25 kg", src: CH, kind: "ch", ctl: "knob", acc: "orange", rear: "c12",
     disp: { tl: "STEREO", tr: "44.1 kHz", big: "ROON", bl: "PCM", br: "SYNC · LOCKED" },
     tiles: [["Input", "Roon"], ["Rate", "44.1 kHz"], ["Format", "PCM"], ["Clock", "Sync · locked"]] },
   t1: { name: "Clock", model: "T1", maker: "CH", w: 440, d: 440, h: 133, kg: "20 kg", src: CH, kind: "ch", ctl: "buttons", acc: "orange", rear: "t1",
@@ -281,7 +289,7 @@ const UNITS = {
     tiles: [["Finish", "Bergamot pearl"], ["Driver", "12 in, front ported"], ["Amplifier", "1600 W"]] },
   subR: { name: "Subwoofers", model: "Submerge", maker: "Wilson Audio", w: 457, d: 611, h: 768, kg: "116 kg", src: "Wilson Submerge Owner's Manual", kind: "submerge",
     tiles: [["Finish", "Bergamot pearl"], ["Driver", "12 in, front ported"], ["Amplifier", "1600 W"]] },
-  x1: { name: "Power supply", model: "X1", maker: "CH", w: 440, d: 440, h: 133, kg: "22 kg", src: CH, kind: "ch", ctl: "none", acc: "orange", rear: "x1",
+  x1: { name: "Power supply", model: "X1", maker: "CH", w: 440, d: 440, h: 133, kg: "25 kg", src: CH, kind: "ch", ctl: "none", acc: "orange", rear: "x1",
     disp: { tl: "EXTERNAL SUPPLY", tr: "", big: "X1", bl: "C1.2 · D1.5", br: "" },
     tiles: [["Role", "External DC supply"], ["Feeds", "C1.2 and D1.5"], ["Boards", "Two regulation boards"]] },
 };
@@ -314,6 +322,27 @@ const SAME = { alexxR: "alexxL", subR: "subL", avFR: "avFL", avBL: "avFL", avBR:
 // SHARED: a supply in its own case that feeds more than one unit; each unit's card names it, and it has no list button.
 const COMP = { helix: "vac" }, SHARED = { c12: "x1", d15: "x1" };
 const setOf = (key) => { const r = SAME[key] || key; return [r, ...Object.keys(SAME).filter((k) => SAME[k] === r)]; };
+// The maker's published figures for each card: [caption or null, source, rows]. Every value is the maker's own, from
+// the user manual where there is one (the manuals' weights are used above too). No XLR or RCA output voltages (the
+// owner, 2026-12-01). Where a maker's two sources disagree the row is left out (L10 maximum output) or given without
+// the disputed detail (L10 signal to noise: web page A-weighted, manual unweighted).
+const SPECS = {
+  helix: [["Turntable", "dohmannaudio.com, Helix Two Mk3 Vacuum", [["Speeds", "33 and 45 rpm; 78 on request"], ["Speed control", "Calibrated more than 130,000 times a second"], ["Drive", "Two belts, Swiss high-torque motor, decoupled"], ["Armboard", "One, for arms to 11.5 in and some 12 in"], ["Mains", "100 to 250 V AC, adaptive supply"]]],
+    ["Tonearm: Supatrac Nighthawk", "supatrac.com", [["Bearing", "Sideways uni-pivot, patented"], ["Length", "12 in"], ["Mass", "Medium-mass arm; mass adaptor supplied"], ["Pillar", "1 in, with an 8 mm pivot bolt"]]],
+    ["Cartridge: Lyra Atlas Lambda SL", "lyraanalog.com", [["Type", "Low-impedance moving coil, medium weight and compliance"], ["Stylus", "Line-contact nude diamond, 3 × 70 μm"], ["Cantilever", "Diamond-coated solid boron rod"], ["Coils", "1.52 Ω, 1.9 μH"], ["Frequency range", "10 Hz to 50 kHz"], ["Channel separation", "35 dB or better at 1 kHz"], ["Tracking force", "1.65 to 1.75 g"], ["Body", "Titanium, 11.6 g"]]]],
+  p10: [[null, "P10 user manual, pp. 42 to 43", [["Inputs", "2 MC current-sensing, 2 MM/MC voltage-sensing"], ["Gain, current inputs", "+62 to +83 dB balanced, in 3 dB steps"], ["Input noise", "Below −144 dBu"], ["EQ accuracy", "±0.1 dB"], ["EQ curves", "RIAA, plus EMI, Columbia, Decca, DGG, NARTB, Capitol/AES and Philips"], ["Subsonic filter", "7 Hz, second order"]]]],
+  d15: [[null, "D1.5 user manual, pp. 32 to 33", [["Discs", "CD, MQA-CD, SACD"], ["Dynamic range", "120 dB (SACD), 96 dB (CD)"], ["Signal to noise", "121 dB"], ["Distortion (THD+N)", "Less than 0.0015 % (SACD)"], ["Clock input", "Word clock, master clock or a 10 MHz reference"]]]],
+  c12: [[null, "C1.2 user manual, pp. 39 to 40", [["PCM", "Up to 32 bit, 768 kHz"], ["DSD", "Up to DSD512 over the network"], ["Frequency response", "DC to 120 kHz"], ["Signal to noise", "Better than 110 dB"], ["Distortion (THD+N)", "Less than 0.004 %"]]]],
+  t1: [[null, "ch-precision.com, T1 specifications", [["Outputs", "6 BNC, 75 Ω"], ["Frequency", "10 MHz, within 20 parts per billion"], ["Waveform", "Sine or square"], ["Phase noise", "Below −105 dBc/Hz at 1 Hz; below −165 dBc/Hz at 10 kHz and above"]]]],
+  x1: [[null, "X1 user manual, p. 24", [["Outputs", "40 to 80 W each, 350 W maximum"], ["Analogue rails", "±19 V, ±8 V, +11 V DC"], ["Protection", "Over-voltage, under-voltage, over-current"], ["Link", "2 m cable, 19-pole M23"]]]],
+  l10: [[null, "ch-precision.com, L10 specifications; L10 user manual, p. 24", [["Inputs, each channel", "4 balanced XLR, 2 RCA, 2 BNC"], ["Volume range", "−99.5 to +18 dB in 0.5 dB steps"], ["Bandwidth", "DC to more than 1 MHz"], ["Distortion (THD+N)", "Less than 0.0008 %"], ["Signal to noise", "Better than 141 dB"]]]],
+  m10: [[null, "M10 user manual, p. 27", [["Output power, stereo", "2 × 300 W into 8 Ω, 550 W into 4 Ω, 900 W into 2 Ω"], ["Gain", "+18 to +24 dB in 0.5 dB steps"], ["Distortion (THD+N)", "Less than 0.01 % with no global feedback"], ["Signal to noise", "Better than 132 dB"], ["Bandwidth", "DC to 500 kHz"], ["Speaker terminals", "4 pairs, Argento Audio binding posts"]]]],
+  alexxL: [[null, "wilsonaudio.com, Alexx V specifications", [["Woofers", "10.5 in and 12.5 in"], ["Midranges", "7 in and 5.75 in"], ["Tweeter", "1 in"], ["Sensitivity", "92 dB at 1 W, 1 m"], ["Impedance", "4 Ω nominal, 2.0 Ω minimum at 250 Hz"], ["Frequency response", "20 Hz to 32 kHz, ±3 dB"]]]],
+  subL: [[null, "Wilson Submerge owner's manual, pp. 30 to 31", [["Woofer", "12 in, front ported"], ["Amplifier", "1,600 W"], ["Frequency response", "20 to 100 Hz"], ["Input sensitivity", "316 mV"], ["Input impedance", "50 kΩ balanced, 27 kΩ single-ended"]]]],
+  everest: [[null, "shunyata.com, Everest-X; user guide, p. 10", [["Outlets", "8, in 6 isolated zones"], ["Continuous current", "30 A; 20 A an outlet"], ["Noise reduction", "More than 50 dB input to output, more than 60 dB zone to zone (100 kHz to 30 MHz)"], ["Surge protection", "40,000 A"]]]],
+  ty1: [[null, "shunyata.com, Typhon-X; user guide, pp. 11 to 12", [["Outlets", "2, and one 30 A Amphenol outlet, in 3 isolated zones"], ["Continuous current", "30 A"], ["Noise reduction", "More than 50 dB input to output, more than 40 dB zone to zone (100 kHz to 30 MHz)"], ["Surge protection", "40,000 A"]]]],
+  avFL: [[null, "PSI Audio AVAA C20 technical data sheet and user manual", [["Working range", "Room modes from 15 to 150 Hz"], ["Effect", "Equal to a passive absorber 5 to 25 times its size"], ["Room size", "10 m² and up"], ["Mains", "115 or 230 V"]]]],
+};
 // facts worth a tile on the card; the other tile labels in UNITS were live readings and are not shown
 const FACT = new Set(["Finish", "Tonearm", "Cartridge", "Platter", "Faceplate", "Boards", "Form", "Drivers", "Driver", "Amplifier", "Type"]);
 // The component list, in signal order: sources, control, amplification, speakers, then power and the room.
@@ -2722,6 +2751,7 @@ function detail() {
     <p class="blurb">${BLURB[key] || ""}${psu ? " " + BLURB[psu] : ""}</p>
     <div class="spec">${u.w} × ${u.d} × ${u.h} mm (W × D × H) · ${u.kg}${pair ? " each" : ""}<br>${place}${sup ? `<br>${sup === "vac" ? "Vacuum and power supply" : sup === "x1" ? "X1 power supply" : "Power supply"}: ${UNITS[sup].w} × ${UNITS[sup].d} × ${UNITS[sup].h} mm · ${posOf(sup)}` : ""}</div>`;
   if (facts.length) h += `<div class="tiles">${facts.map(([n, v]) => `<div class="tile"><div class="n">${n}</div><div class="s">${v}</div></div>`).join("")}</div>`;
+  if (SPECS[key]) h += `<div class="sub">Maker's figures</div>` + SPECS[key].map(([cap, src, rows]) => `<dl class="figs">${cap ? `<div class="cap">${cap}</div>` : ""}${rows.map(([n, v]) => `<dt>${n}</dt><dd>${v}</dd>`).join("")}<div class="src">Source: ${src}</div></dl>`).join("");
   // isolation base and feet: one row a case, or one row when the cases share a base or have none
   if (key in BASE) { const b = (k) => (BASE[k] ? `HRS ${BASE[k][0]} with ${BASE[k][1]} feet` : "");
     const rows = key === "m10" ? [`The amplifier and its supply share one ${b("m10")}.`] : key === "ty1" ? ["None. Both stand on the stand's lower shelf."]
