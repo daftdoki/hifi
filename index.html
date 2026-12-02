@@ -2059,7 +2059,7 @@ function build(mul = 1, fitting = false) {
     // Each pass tries its fit on the scene already built: a uniform scale about the world origin puts every face where
     // a rebuild at that scale would, and measuring it costs a layout, not a rebuild and a repaint. One rebuild at the end.
     const F = { k: 1, dx: 0, dy: 0 }, tf = world.style.transform, s00 = S0; let moved = false;
-    for (let pass = 0; pass < 8; pass++) {
+    const passes = () => { for (let pass = 0; pass < 8; pass++) {
       const m = fitBounds();
       if (Math.abs(m.f - 1) > 0.01) { F.k *= m.f; F.dx *= m.f; F.dy *= m.f; }
       else if (Math.abs(m.dx) > 1 || Math.abs(m.dy) > 1) { F.dx += m.dx; F.dy += m.dy; }
@@ -2067,7 +2067,8 @@ function build(mul = 1, fitting = false) {
       moved = true;
       world.style.transform = `${tf} scale3d(${F.k}, ${F.k}, ${F.k})`;
       world.style.top = `calc(50% + ${SCENE.h * s00 * F.k * cam.k * 0.47 + F.dy * cam.k}px)`; world.style.left = `calc(50% + ${F.dx * cam.k}px)`;
-    }
+    } };
+    passes();
     FIT[fitKey()] = { ...F };
     // first fit of this view: when its content fills the width, drop the empty band above and below it
     let newH = false;
@@ -2075,6 +2076,16 @@ function build(mul = 1, fitting = false) {
       newH = true;
       const m = fitBounds(), need = Math.round(m.bh + m.mv + (VIEW_SET[state.view] ? 8 : 20));
       STAGE_H[hk] = need < st.clientHeight - 20 ? Math.max(300, need) : st.clientHeight;
+      // A new stage height changes the fit key, and the rebuild used to find no fit under it: it fitted again and built a
+      // third time (first visit to a view: three builds, measured 2026-12-02). So take the height now, fit the scene
+      // already built to it, and keep that fit under the new key. S0 depends on the stage height, hence the new base.
+      if (STAGE_H[hk] !== st.clientHeight) {
+        const h0 = st.clientHeight; st.style.height = `${STAGE_H[hk]}px`;
+        if (st.clientHeight !== h0) {
+          passes(); moved = true;
+          FIT[fitKey()] = { k: (s00 * F.k) / Math.min((st.clientWidth * 0.8) / SCENE.w, (st.clientHeight * 0.74) / SCENE.h), dx: F.dx, dy: F.dy };
+        }
+      }
     }
     saveFit();
     // rebuild for a new stage height only when this pass set it: the stage may not be able to take that height, and
@@ -2662,7 +2673,7 @@ function pose() {
   // a cable shows in a close-up only when it ends on the unit in view, and hides while a unit at either end is pulled out
   const pulled = CABLE_STYLE === "real" && state.out && !state.zoom ? [state.sel, ...(PULL[state.sel] || [])] : [];
   // a selected unit lights its own traces and dims the others (opacity goes on the faces: on a 3D parent it would flatten it)
-  const mine = CABLES.filter((c) => state.sel && [c.from[0], c.to[0]].includes(state.sel)).map((c) => c.from[0] + " " + c.to[0]);
+  const mine = CABLES.filter((c) => state.sel && (state.out || state.zoom) && [c.from[0], c.to[0]].includes(state.sel)).map((c) => c.from[0] + " " + c.to[0]);
   world.querySelectorAll(".cable").forEach((c) => c.querySelectorAll(".f").forEach((f) => (f.style.opacity = (state.link ? c.dataset.cid === state.link || (LINK_TWIN[state.link] || []).includes(c.dataset.cid) : !mine.length || mine.includes(c.dataset.ends)) ? "" : "0.22")));
   world.querySelectorAll(".cable").forEach((c) => { const e = c.dataset.ends.split(" "); c.style.display = (state.zoom && !e.includes(state.sel)) || e.some((k) => pulled.includes(k)) ? "none" : ""; });
   if (state.zoom) {
@@ -2896,8 +2907,9 @@ world.addEventListener("click", (e) => {
   // the chair is the way home (the owner, 2026-12-01): a tap on it clears the selection, the zoom and the pan and goes back
   // to the Isometric view. It does not slide and has no info card.
   if (k === "chair") { resetAll(); return; }
-  // a tap on the pulled-out unit slides it back; a tap on another unit selects it and pulls it out
-  if (k === state.sel && state.out) state.out = false; else { state.sel = k; state.out = true; }
+  // a tap on the pulled-out unit slides it back and clears the selection (the owner, 2026-12-02: its lines stayed lit and
+  // the other lines dim); a tap on another unit selects it and pulls it out
+  if (k === state.sel && state.out) { state.out = false; if (!state.zoom) state.sel = null; } else { state.sel = k; state.out = true; }
   if (state.zoom) build(zoomMul()); else pose();
   detail();
 });
