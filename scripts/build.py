@@ -5,30 +5,28 @@ Wraps page.html, the page fragment, in a full HTML document and writes index.htm
 the file GitHub Pages serves. Edit page.html, run this, and commit both files.
 
 The fragment has no doctype, <html>, <head> or <body> because the claude.ai artifact
-host adds them. The wrapper here copies that host's skeleton and reset so the page
-looks the same in both places.
+host adds them. The wrapper here is that host's skeleton, with the fragment inside <body>,
+so the page is the same document in both places.
 """
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-RESET = (
-    ":root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);"
-    "padding-bottom:env(safe-area-inset-bottom,0px)}"
-    "body{margin:0;font:14px system-ui,-apple-system,'Segoe UI',sans-serif}"
-    "img{max-width:100%}[hidden]{display:none!important}"
+# The artifact host's skeleton, copied as served on 2026-12-01. The whole fragment goes inside <body>, as it does there.
+HOST = (
+    '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+    '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+    "<title>{title}</title>"
+    "<style>:root{{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);"
+    "padding-bottom:env(safe-area-inset-bottom,0px)}}html{{scroll-padding-top:env(safe-area-inset-top,0px)}}"
+    "body{{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}}"
+    "img{{max-width:100%}}[hidden]:not([hidden=until-found i]){{display:none!important}}</style></head><body>\n"
 )
 
 src = (ROOT / "page.html").read_text(encoding="utf-8")
-cut = src.index("</style>") + len("</style>")
-head, body = src[:cut], src[cut:].lstrip("\n")
-out = (
-    "<!doctype html>\n<!-- Built from page.html by scripts/build.py. Do not edit. -->\n"
-    '<html lang="en">\n<head>\n<meta charset="utf-8">\n'
-    '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-    f"<style>{RESET}</style>\n{head}\n</head>\n<body>\n{body}"
-)
+title = src[src.index("<title>") + 7 : src.index("</title>")]
+out = HOST.format(title=title) + "<!-- Built from page.html by scripts/build.py. Do not edit. -->\n" + src
 if not out.endswith("\n"):
     out += "\n"
-out += "</body>\n</html>\n"
+out += "</body></html>\n"
 (ROOT / "index.html").write_text(out, encoding="utf-8")
-print(f"index.html: {len(out):,} bytes")
+print(f"index.html: {len(out.encode()):,} bytes")
