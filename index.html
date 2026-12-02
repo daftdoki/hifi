@@ -215,7 +215,10 @@ button:focus-visible { outline: 1px solid var(--glow); outline-offset: 2px; }
   <div class="layout">
     <div class="stagewrap frame">
       <div class="bar" id="bar">
-        <button data-v="iso" aria-pressed="true">Isometric</button>
+        <button data-v="iso" aria-pressed="true">Iso 1</button>
+        <button data-v="iso2" aria-pressed="false">Iso 2</button>
+        <button data-v="iso3" aria-pressed="false">Iso 3</button>
+        <button data-v="iso4" aria-pressed="false">Iso 4</button>
         <button data-v="wall" aria-pressed="false">Front wall</button>
         <button data-v="side" aria-pressed="false">Racks</button>
         <button data-v="wallr" aria-pressed="false">Wall rear</button>
@@ -1920,7 +1923,7 @@ function rect(cx, cz, w, d, t, cls) {
 }
 // room boundary as a network diagram: glowing outline, faint 1 m grid, corner brackets, listening position. Thin strips only:
 // one large plane made Safari paint nothing.
-const HOT = { lift: 400 };
+const HOT = { lift: 400 }, CORNERS = ["iso2", "iso3", "iso4"]; // CORNERS: the isometric views from the other three corners
 function hotspot(x, z, view, label, y = 2, wall = null, before = false, lift = 0, lrot = 0) {
   const R = 210, on = state.view === view ? " on" : "", id = nid("hs");
   const svg = `<svg viewBox="0 0 100 100"><defs><radialGradient id="${id}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8fd3ff" stop-opacity=".35"/><stop offset="1" stop-color="#8fd3ff" stop-opacity="0"/></radialGradient></defs>
@@ -1961,16 +1964,19 @@ function roomHTML() {
   // the camera; its label stays on the floor under it. The spots and the height are set so that, seen from the Isometric
   // camera, a disc clears the chair, the left sub and the racks. In the Front view and the preset views a floating disc
   // would stand in front of the gear, so there it lies on the floor as before.
+  // The three other corner views (the owner, 2026-12-02) have no discs: the spots were set for the first corner's camera,
+  // and from the others a disc or its words lie across the gear. The view buttons above the stage do the same job.
+  const corner = CORNERS.includes(state.view);
   const lift = ["iso", "rear", "spin"].includes(state.view) ? HOT.lift : 0, iso = state.view === "iso";
   // The words float with their discs (the owner, 2026-12-01). In the Isometric view each stands upright on a fixed plane:
   // FRONT WALL parallel to the front wall, ending at its disc, over open floor; RACKS parallel to the rack fronts,
   // reading from its disc toward the back wall, which takes it below the racks on the screen and clear of the chair.
   // In the Rear and Turn views a fixed plane would be edge-on or seen from behind, so there the words face the camera.
-  if (!state.zoom) h += hotspot(lx, lz - 1250, "wall", "FRONT WALL", 2, null, iso, lift, iso ? 0 : "cam") + hotspot(lx + 1000, lz, "side", "RACKS", 2, null, false, lift, iso ? -90 : "cam");
+  if (!state.zoom && !corner) h += hotspot(lx, lz - 1250, "wall", "FRONT WALL", 2, null, iso, lift, iso ? 0 : "cam") + hotspot(lx + 1000, lz, "side", "RACKS", 2, null, false, lift, iso ? -90 : "cam");
   // two more that float above and behind the gear: the same two groups seen from the back (the owner, 2026-11-30). On the
   // floor behind the gear they would be hidden in the opening view, so they hang in the air where the owner marked them.
   // Their labels stand upright, as if painted on the wall behind them, not flat like the floor labels.
-  if (!state.zoom) h += hotspot(0, ROOM.front - ROOM.cz - 150, "wallr", "WALL REAR", 1750, 0) + hotspot(ROOM.right + 250, lz, "sider", "RACKS REAR", 1750, -90, true);
+  if (!state.zoom && !corner) h += hotspot(0, ROOM.front - ROOM.cz - 150, "wallr", "WALL REAR", 1750, 0) + hotspot(ROOM.right + 250, lz, "sider", "RACKS REAR", 1750, -90, true);
   return `<div class="obj room">${h}</div>`;
 }
 // overview fit: measured, not computed, because the projected room depends on yaw, pitch and perspective. After a draw,
@@ -1991,7 +1997,7 @@ function fitBounds() {
   // the mains bolts lie outside the room, so the fit takes them in: both in the overview, and in a marker view the one
   // that belongs to its gear
   const bolts = [...world.querySelectorAll(".bolt")].filter((b) => !set || b.dataset.m === (set.includes("A") ? "mainsF" : "mainsE"));
-  const els = [...(set ? STANDS.flatMap((st, i) => (set.includes(st.id) ? [...grps[i].querySelectorAll(".f:not(.halo):not(.foot)")] : [])) : world.querySelectorAll(".roomline, .unit")), ...bolts];
+  const els = [...(set ? STANDS.flatMap((st, i) => (set.includes(st.id) ? [...grps[i].querySelectorAll(".f:not(.halo):not(.foot)")] : [])) : world.querySelectorAll(/* the floor runs outside the room face these cameras, so the fit takes the lines in */ CORNERS.includes(state.view) ? ".roomline, .unit, .cable .f" : ".roomline, .unit")), ...bolts];
   els.forEach((e) => { const r = e.getBoundingClientRect(); if (!r.width && !r.height) return;
     b.l = Math.min(b.l, r.left); b.r = Math.max(b.r, r.right); b.t = Math.min(b.t, r.top); b.b = Math.max(b.b, r.bottom); });
   const s = document.getElementById("stage").getBoundingClientRect();
@@ -2080,7 +2086,7 @@ function build(mul = 1, fitting = false) {
   requestAnimationFrame(() => requestAnimationFrame(() => { world.style.transition = ""; world.classList.remove("nt"); cullOffscreen(); }));
   clearTimeout(build.save); build.save = setTimeout(saveFit, 800); // again after the build: Safari dropped a write made while the page was loading
 }
-const VIEWS = { iso: [-24, 38], front: [-4, 0], rear: [-12, 172], wall: [-10, 0], side: [-10, 90], wallr: [-10, 180], sider: [-10, -90], walls: [-10, 0] };
+const VIEWS = { iso: [-24, 38], iso2: [-24, 128], iso3: [-24, 218], iso4: [-24, 308], front: [-4, 0], rear: [-12, 172], wall: [-10, 0], side: [-10, 90], wallr: [-10, 180], sider: [-10, -90], walls: [-10, 0] };
 // preset views from the floor hotspots fit their own gear, not the whole room
 const VIEW_SET = { wall: ["A", "SL", "SR", "BL", "BR"], side: ["L", "R", "F"], wallr: ["A", "SL", "SR", "BL", "BR"], sider: ["L", "R", "F"],
   walls: ["A", "BL", "BR"] }; // the front wall framed on the two subwoofers and the stand between them, for the Subwoofers pick
