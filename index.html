@@ -2751,7 +2751,7 @@ function detail() {
     <p class="blurb">${BLURB[key] || ""}${psu ? " " + BLURB[psu] : ""}</p>
     <div class="spec">${u.w} × ${u.d} × ${u.h} mm (W × D × H) · ${u.kg}${pair ? " each" : ""}<br>${place}${sup ? `<br>${sup === "vac" ? "Vacuum and power supply" : sup === "x1" ? "X1 power supply" : "Power supply"}: ${UNITS[sup].w} × ${UNITS[sup].d} × ${UNITS[sup].h} mm · ${posOf(sup)}` : ""}</div>`;
   if (facts.length) h += `<div class="tiles">${facts.map(([n, v]) => `<div class="tile"><div class="n">${n}</div><div class="s">${v}</div></div>`).join("")}</div>`;
-  if (SPECS[key]) h += `<div class="sub">Maker's figures</div>` + SPECS[key].map(([cap, src, rows]) => `<dl class="figs">${cap ? `<div class="cap">${cap}</div>` : ""}${rows.map(([n, v]) => `<dt>${n}</dt><dd>${v}</dd>`).join("")}<div class="src">Source: ${src}</div></dl>`).join("");
+  if (SPECS[key]) h += `<div class="sub">Manufacturer's figures</div>` + SPECS[key].map(([cap, src, rows]) => `<dl class="figs">${cap ? `<div class="cap">${cap}</div>` : ""}${rows.map(([n, v]) => `<dt>${n}</dt><dd>${v}</dd>`).join("")}<div class="src">Source: ${src}</div></dl>`).join("");
   // isolation base and feet: one row a case, or one row when the cases share a base or have none
   if (key in BASE) { const b = (k) => (BASE[k] ? `HRS ${BASE[k][0]} with ${BASE[k][1]} feet` : "");
     const rows = key === "m10" ? [`The amplifier and its supply share one ${b("m10")}.`] : key === "ty1" ? ["None. Both stand on the stand's lower shelf."]
