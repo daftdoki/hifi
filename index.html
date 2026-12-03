@@ -90,7 +90,6 @@ button:focus-visible { outline: 1px solid var(--glow); outline-offset: 2px; }
 .roomgrid { background: #4fb8ff; opacity: .2; }
 .halo { background: #4fb8ff; opacity: .14; }
 .foot { background: #6cc6ff; opacity: .9; }
-/* floor hotspots: tap to fly to a preset view */
 .cables, .cables * { pointer-events: none; }
 /* a line takes a tap along its stroke only (an 18 px band), so the empty part of its face lets taps through */
 .cables .hit { pointer-events: stroke; cursor: pointer; }
@@ -110,19 +109,6 @@ button:focus-visible { outline: 1px solid var(--glow); outline-offset: 2px; }
 .lk { margin: 0 9px 0 0; }
 
 .cb { -webkit-backface-visibility: visible; backface-visibility: visible; transform-origin: 50% 50%; }
-.hot { cursor: pointer; overflow: visible; }
-.hot .pulse { position: absolute; inset: 14%; border-radius: 50%; border: 2px solid #8fd3ff; animation: hotpulse 2.4s cubic-bezier(.2,.6,.3,1) infinite; }
-.hot .pulse.b { animation-delay: 1.2s; }
-.hot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.hot .spin { transform-origin: 50px 50px; animation: hotspin 14s linear infinite; }
-.hot .core { transition: fill .25s; }
-.hot:hover .core { fill: #ffffff; }
-.hot.on .core { fill: #f2b45a; }
-.hot.on .pulse { border-color: #f2b45a; }
-.hotlabel { font: 600 10px var(--mono); letter-spacing: .22em; color: #8fd3ff; white-space: nowrap; text-shadow: 0 0 6px rgba(79,184,255,.7); pointer-events: none; }
-.hotlabel.on { color: #f2b45a; text-shadow: 0 0 6px rgba(242,180,90,.7); }
-@keyframes hotpulse { from { transform: scale(.5); opacity: .95; } to { transform: scale(1.45); opacity: 0; } }
-@keyframes hotspin { to { transform: rotate(360deg); } }
 .tr { -webkit-backface-visibility: visible; backface-visibility: visible; }
 /* the mains bolts: seen from both sides, pulsing */
 .bolt { -webkit-backface-visibility: visible; backface-visibility: visible; }
@@ -135,7 +121,6 @@ button:focus-visible { outline: 1px solid var(--glow); outline-offset: 2px; }
 .tr .flow { animation: traceflow 4.2s linear infinite; }
 @keyframes traceflow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -1000; } }
 @media (prefers-reduced-motion: reduce) { .tr .flow { animation: none; opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .hot .pulse, .hot .spin { animation: none; } .hot .pulse.b { display: none; } }
 .listen { box-sizing: border-box; border-radius: 50%; border-style: solid; border-color: #8fd3ff; opacity: .7; }
 .estoril { background: linear-gradient(90deg, #142247, #33508f 45%, #1b2c5a); }
 .estoril-d { background: linear-gradient(180deg, #34508c, #121c3a); }
@@ -1680,7 +1665,7 @@ function footer(x, z, y, H, r, g7, cls) {
 // the plane sits on the footer's front surface (toward the camera), so the cup rim behind it is covered, as on the real part
 let DQ = null, RECTS = null;
 const faceCamera = (yaw) => { DQ.bb.forEach(([e, gr, r]) => (e.style.transform = `rotateY(${-(yaw + gr)}deg) translateZ(${r}px)`));
-  for (const e of DQ.hb) e.style.transform = `translateY(${-e.dataset.lift}px) rotateY(${-yaw}deg)`; }; // floating view markers face the camera
+  for (const e of DQ.hb) e.style.transform = `translateY(${-e.dataset.lift}px) rotateY(${-yaw}deg)`; }; // the mains bolts face the camera
 // cylinder strips on the far side of their cylinder are not drawn; lim is the cosine below which a strip is hidden
 function cullStrips(yaw, lim, all) {
   const y = (yaw * Math.PI) / 180, { st, stA, stOff } = DQ;
@@ -1923,21 +1908,7 @@ function rect(cx, cz, w, d, t, cls) {
 }
 // room boundary as a network diagram: glowing outline, faint 1 m grid, corner brackets, listening position. Thin strips only:
 // one large plane made Safari paint nothing.
-const HOT = { lift: 400 }, CORNERS = ["iso2", "iso3", "iso4"]; // CORNERS: the isometric views from the other three corners
-function hotspot(x, z, view, label, y = 2, wall = null, before = false, lift = 0, lrot = 0) {
-  const R = 210, on = state.view === view ? " on" : "", id = nid("hs");
-  const svg = `<svg viewBox="0 0 100 100"><defs><radialGradient id="${id}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8fd3ff" stop-opacity=".35"/><stop offset="1" stop-color="#8fd3ff" stop-opacity="0"/></radialGradient></defs>
-    <circle cx="50" cy="50" r="50" fill="url(#${id})"/>
-    <g class="spin"><circle cx="50" cy="50" r="44" fill="none" stroke="#8fd3ff" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="7 5"/></g>
-    <circle cx="50" cy="50" r="31" fill="#0d1a26" fill-opacity=".85" stroke="#8fd3ff" stroke-width="3"/>
-    <circle class="core" cx="50" cy="50" r="12" fill="#8fd3ff"/></svg>`;
-  // the label lies on the floor beside the dot, reading from the front of the room; with lift it floats upright beside
-  // the disc, on a fixed plane (lrot degrees) or facing the camera (lrot "cam")
-  const fs = Math.max(11, 150 * S);
-  return `<div class="obj" style="left:${x * S}px;top:${-y * S}px;width:0;height:0;transform:translateZ(${z * S}px)">
-    <div class="f hot${on}" data-hv="${view}" title="${label.toLowerCase()} view" style="left:${-R * S}px;top:${-R * S}px;width:${2 * R * S}px;height:${2 * R * S}px;${lift ? `-webkit-backface-visibility:visible;backface-visibility:visible;transform:translateY(${-lift * S}px)" data-lift="${lift * S}` : wall === null ? "transform:rotateX(90deg)" : `-webkit-backface-visibility:visible;backface-visibility:visible;transform:rotateY(${wall}deg)`}"><div class="pulse"></div><div class="pulse b"></div>${svg}</div>
- ${VIEW_SET[state.view] ? "" : `<div class="f hotlabel${on}" style="${before ? `right:${(R + 50) * S}px;left:auto;white-space:nowrap;transform-origin:calc(100% + ${(R + 50) * S}px) 50%` : `left:${(R + 50) * S}px;transform-origin:${-(R + 50) * S}px 50%`};top:${-fs / 2}px;font-size:${fs}px;line-height:${fs}px;${lift ? `-webkit-backface-visibility:visible;backface-visibility:visible;transform:translateY(${-lift * S}px) rotateY(${lrot === "cam" ? 0 : lrot}deg)"${lrot === "cam" ? ` data-lift="${lift * S}` : ""}` : `transform:${wall === null ? "rotateX(90deg)" : `rotateY(${wall}deg)`}`}">${label}</div>`}</div>`;
-}
+const CORNERS = ["iso2", "iso3", "iso4"]; // the isometric views from the other three corners
 function roomHTML() {
   const W = ROOM.right - ROOM.left, D = ROOM.back - ROOM.front, x0 = ROOM.left, z0 = ROOM.front - ROOM.cz, t = 24, k = 320, ins = 70;
   let h = "";
@@ -1958,25 +1929,6 @@ function roomHTML() {
   h += `<div class="obj" style="left:${lx * S}px;top:${-1 * S}px;width:0;height:0;transform:translateZ(${lz * S}px)"><div class="f listen" style="left:${-260 * S}px;top:${-260 * S}px;width:${520 * S}px;height:${520 * S}px;border-width:${Math.max(1, 14 * S)}px;transform:rotateX(90deg)"></div></div>`;
   const tk = Math.max(8, 1.1 / S); // at least 1 px
   h += strip(lx - 380, lz, 760, tk, "roomtick") + strip(lx - tk / 2, lz, tk, 760, "roomtick");
-  // Preset-view hotspots near the listening spot: the front wall view 1.25 m in front of it, the rack fronts 1 m to its
-  // right (the owner, 2026-12-01: float them in the air about where they were on the floor, cover nothing else, and the chair
-  // must not block them). In the Isometric, Rear and Turn views the disc floats HOT.lift above its spot and turns to face
-  // the camera; its label stays on the floor under it. The spots and the height are set so that, seen from the Isometric
-  // camera, a disc clears the chair, the left sub and the racks. In the Front view and the preset views a floating disc
-  // would stand in front of the gear, so there it lies on the floor as before.
-  // The three other corner views (the owner, 2026-12-02) have no discs: the spots were set for the first corner's camera,
-  // and from the others a disc or its words lie across the gear. The view buttons above the stage do the same job.
-  const corner = CORNERS.includes(state.view);
-  const lift = ["iso", "rear", "spin"].includes(state.view) ? HOT.lift : 0, iso = state.view === "iso";
-  // The words float with their discs (the owner, 2026-12-01). In the Isometric view each stands upright on a fixed plane:
-  // FRONT WALL parallel to the front wall, ending at its disc, over open floor; RACKS parallel to the rack fronts,
-  // reading from its disc toward the back wall, which takes it below the racks on the screen and clear of the chair.
-  // In the Rear and Turn views a fixed plane would be edge-on or seen from behind, so there the words face the camera.
-  if (!state.zoom && !corner) h += hotspot(lx, lz - 1250, "wall", "FRONT WALL", 2, null, iso, lift, iso ? 0 : "cam") + hotspot(lx + 1000, lz, "side", "RACKS", 2, null, false, lift, iso ? -90 : "cam");
-  // two more that float above and behind the gear: the same two groups seen from the back (the owner, 2026-11-30). On the
-  // floor behind the gear they would be hidden in the opening view, so they hang in the air where the owner marked them.
-  // Their labels stand upright, as if painted on the wall behind them, not flat like the floor labels.
-  if (!state.zoom && !corner) h += hotspot(0, ROOM.front - ROOM.cz - 150, "wallr", "WALL REAR", 1750, 0) + hotspot(ROOM.right + 250, lz, "sider", "RACKS REAR", 1750, -90, true);
   return `<div class="obj room">${h}</div>`;
 }
 // overview fit: measured, not computed, because the projected room depends on yaw, pitch and perspective. After a draw,
@@ -2032,7 +1984,7 @@ function build(mul = 1, fitting = false) {
   world.querySelectorAll("[data-grot]").forEach((g) => g.querySelectorAll(".st, .bb").forEach((e) => (e.dataset.gr = g.dataset.grot)));
   // element lists and per-strip angles for pose(), the turn view and the cable aim, read once a build
   const stEls = [...world.querySelectorAll(".st")];
-  DQ = { st: stEls, stA: Float32Array.from(stEls, (e) => ((+(e.dataset.gr || 0) + +e.dataset.a) * Math.PI) / 180), stOff: new Uint8Array(stEls.length), hb: [...world.querySelectorAll(".hot[data-lift], .hotlabel[data-lift], .bolt")], bb: [...world.querySelectorAll(".bb")].map((e) => [e, +(e.dataset.gr || 0), e.dataset.r]),
+  DQ = { st: stEls, stA: Float32Array.from(stEls, (e) => ((+(e.dataset.gr || 0) + +e.dataset.a) * Math.PI) / 180), stOff: new Uint8Array(stEls.length), hb: [...world.querySelectorAll(".bolt")], bb: [...world.querySelectorAll(".bb")].map((e) => [e, +(e.dataset.gr || 0), e.dataset.r]),
     cb: [...world.querySelectorAll(".cb")].map((e) => { const y = +e.dataset.y, p = +e.dataset.p; return [e, [-Math.sin(p) * Math.cos(y), Math.cos(p), Math.sin(p) * Math.sin(y)], [Math.sin(y), 0, Math.cos(y)]]; }),
     fl: [...world.querySelectorAll(".fl")].map((g) => [g, g.dataset.pts.split(" ").map(Number), [...g.querySelectorAll("path")]]), flKey: "" };
   RECTS = null;
@@ -2098,7 +2050,7 @@ function build(mul = 1, fitting = false) {
   clearTimeout(build.save); build.save = setTimeout(saveFit, 800); // again after the build: Safari dropped a write made while the page was loading
 }
 const VIEWS = { iso: [-24, 38], iso2: [-24, 128], iso3: [-24, 218], iso4: [-24, 308], front: [-4, 0], rear: [-12, 172], wall: [-10, 0], side: [-10, 90], wallr: [-10, 180], sider: [-10, -90], walls: [-10, 0] };
-// preset views from the floor hotspots fit their own gear, not the whole room
+// preset views fit their own gear, not the whole room
 const VIEW_SET = { wall: ["A", "SL", "SR", "BL", "BR"], side: ["L", "R", "F"], wallr: ["A", "SL", "SR", "BL", "BR"], sider: ["L", "R", "F"],
   walls: ["A", "BL", "BR"] }; // the front wall framed on the two subwoofers and the stand between them, for the Subwoofers pick
 // user zoom: k is the drawn scale factor, (px, py) the pan; live gestures scale the camera layer, then a rebuild makes it sharp
@@ -2571,7 +2523,7 @@ function gradInfo(bi) {
 // indexFaces() reads inline styles only (transform, size, background). Computed style forced a style pass over the new
 // scene and was the largest script step of a build; it also gave wrong directions for faces a view rule had hidden.
 // BGC: for faces whose background comes from a class, the image that class gives, read once per class name.
-const BGC = new Map(), NO_CULL = /(?:^| )(?:st|bb|cb|tr|hot|hotlabel)(?: |$)/;
+const BGC = new Map(), NO_CULL = /(?:^| )(?:st|bb|cb|tr)(?: |$)/;
 function indexFaces() {
   const cum = new Map([[world, new DOMMatrix()]]);
   const mat = (e) => { let m = cum.get(e); if (!m) { const t = e.style.transform; m = mat(e.parentElement); if (t) m = m.multiply(new DOMMatrix(t)); cum.set(e, m); } return m; };
@@ -2812,7 +2764,7 @@ bar.addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
   cancelAnimationFrame(spinRaf); world.style.transition = "";
   if (b.dataset.z && !state.sel) return;
-  if (b.dataset.v && VIEW_SET[b.dataset.v]) { goView(b.dataset.v); return; } // the four views of the floating markers
+  if (b.dataset.v && VIEW_SET[b.dataset.v]) { goView(b.dataset.v); return; } // the four gear views
   if (b.dataset.z) { state.zoom = state.zoom === b.dataset.z ? null : b.dataset.z; if (state.view === "spin") state.view = "iso"; }
   else { state.zoom = null; state.view = b.dataset.v; }
   setPressed();
@@ -2893,12 +2845,6 @@ world.addEventListener("click", (e) => {
   if (dragDist > 6) return;
   if (e.target.closest(".hit")) { openLink(lineAt(e.clientX, e.clientY) || e.target.closest(".cable").dataset.cid, e.clientX, e.clientY); return; }
   if (state.link) closeLink(false);
-  let hs = e.target.closest(".hot");
-  // a marker behind the chair, or behind an empty part of the scene, still takes the tap: test the tap against each
-  // marker's own outline on the screen
-  if (!hs && !e.target.closest('.unit:not([data-id="chair"])')) hs = [...world.querySelectorAll(".hot")].find((m) => { const r = m.getBoundingClientRect(); if (!r.width || !r.height) return false;
-    const dx = (e.clientX - r.left - r.width / 2) / (r.width / 2), dy = (e.clientY - r.top - r.height / 2) / (r.height / 2); return dx * dx + dy * dy <= 1; });
-  if (hs) { goView(hs.dataset.hv); return; }
   const el = e.target.closest(".unit");
   // a tap on a stand's own frame or bases selects the stand
   if (!el) { const g = e.target.closest(".grp"), st = g && STANDS[[...world.querySelectorAll(":scope > .grp")].indexOf(g)];
@@ -2915,7 +2861,7 @@ world.addEventListener("click", (e) => {
 });
 const panEl = document.getElementById("pan"), zlabelEl = document.getElementById("zlabel"), camEl = document.getElementById("cam"), stageEl = document.getElementById("stage");
 // the connection pop-up: its X closes it, and so does a tap on an empty part of the stage; a press on it does not start a drag
-stageEl.addEventListener("click", (e) => { if (e.target.closest("#linkx")) closeLink(); else if (state.link && dragDist <= 6 && !e.target.closest(".linkpop, .hit, .unit, .hot, .zoomui")) closeLink(); });
+stageEl.addEventListener("click", (e) => { if (e.target.closest("#linkx")) closeLink(); else if (state.link && dragDist <= 6 && !e.target.closest(".linkpop, .hit, .unit, .zoomui")) closeLink(); });
 stageEl.addEventListener("pointerdown", (e) => { if (e.target.closest(".linkpop")) e.stopPropagation(); }, true);
 function applyCam() {
   // The pan moves a wrapper outside the perspective layer: in Safari that keeps frames at 17 ms where a translate on the
