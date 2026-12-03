@@ -1935,7 +1935,7 @@ function roomHTML() {
 const FIT = {}, FIT_M = { l: 24, r: 24, t: 12, b: 46 }, STAGE_H = {}; // STAGE_H: fitted stage height per view and stage width
 // Fits are kept in localStorage, so a view fitted on an earlier visit needs one build, not three. The key holds a hash of
 // the stands and unit sizes; a kept fit is checked against the built scene the first time it is used and dropped if off.
-const FIT_OLD = new Set(), FIT_OK = new Set(), FIT_LS = "chrack-fit-2-" + [...JSON.stringify([STANDS, Object.values(UNITS).map((u) => [u.w, u.h, u.d]), FIT_M])].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 7);
+const FIT_OLD = new Set(), FIT_OK = new Set(), FIT_LS = "chrack-fit-3-" + [...JSON.stringify([STANDS, Object.values(UNITS).map((u) => [u.w, u.h, u.d]), FIT_M])].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 7);
 try { const j = JSON.parse(localStorage.getItem(FIT_LS) || "null"); if (j) { Object.assign(FIT, j.f); Object.assign(STAGE_H, j.h); Object.keys(j.f).forEach((k) => FIT_OLD.add(k)); } } catch (e) {}
 const saveFit = () => { try { localStorage.setItem(FIT_LS, JSON.stringify({ f: FIT, h: STAGE_H })); } catch (e) {} };
 const fitKey = () => { const st = document.getElementById("stage"); return `${state.view}|${st.clientWidth}x${st.clientHeight}`; };
@@ -1947,7 +1947,13 @@ function fitBounds() {
   // the mains bolts lie outside the room, so the fit takes them in: both in the overview, and in a marker view the one
   // that belongs to its gear
   const bolts = [...world.querySelectorAll(".bolt")].filter((b) => !set || b.dataset.m === (set.includes("A") ? "mainsF" : "mainsE"));
-  const els = [...(set ? STANDS.flatMap((st, i) => (set.includes(st.id) ? [...grps[i].querySelectorAll(".f:not(.halo):not(.foot)")] : [])) : world.querySelectorAll(/* the floor runs outside the room face these cameras, so the fit takes the lines in */ CORNERS.includes(state.view) ? ".roomline, .unit, .cable .f" : ".roomline, .unit")), ...bolts];
+  // A unit is a 3D container with no box of its own, so the overview used to fit the room outline only, and a tall part
+  // at the far side (a bass trap in Iso 3, the owner, 2026-12-02) was cut off at the top. The first call after a build
+  // measures every unit face and keeps the few that reach farthest on each side; later calls measure only those.
+  if (!set && !fitBounds.far) { const all = [...world.querySelectorAll(".unit .f")].map((e) => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width || r.height);
+    const pick = (f) => all.slice().sort((p, q) => f(q[1]) - f(p[1])).slice(0, 4).map(([e]) => e);
+    fitBounds.far = [...new Set([...pick((r) => -r.top), ...pick((r) => r.bottom), ...pick((r) => -r.left), ...pick((r) => r.right)])]; }
+  const els = [...(set ? [] : fitBounds.far), ...(set ? STANDS.flatMap((st, i) => (set.includes(st.id) ? [...grps[i].querySelectorAll(".f:not(.halo):not(.foot)")] : [])) : world.querySelectorAll(/* the floor runs outside the room face these cameras, so the fit takes the lines in */ CORNERS.includes(state.view) ? ".roomline, .cable .f" : ".roomline")), ...bolts];
   els.forEach((e) => { const r = e.getBoundingClientRect(); if (!r.width && !r.height) return;
     b.l = Math.min(b.l, r.left); b.r = Math.max(b.r, r.right); b.t = Math.min(b.t, r.top); b.b = Math.max(b.b, r.bottom); });
   const s = document.getElementById("stage").getBoundingClientRect();
@@ -1973,7 +1979,7 @@ function build(mul = 1, fitting = false) {
   LOD = state.zoom || mul * cam.k > 1.3 ? 1 : 3;
   FOOT_PITCH = state.zoom ? 13 : state.view === "spin" ? 18 : Math.abs(VIEWS[state.view]?.[0] ?? 16);
   camEl.style.perspective = `${3200 * cam.k}px`; // keep the projection the same at every drawn scale
-  uid = 0;
+  uid = 0; fitBounds.far = null;
   // nt: no transitions until the build has settled. vf and vr off: their rules hide faces of the last view, and a hidden
   // face reports no transform, so indexFaces() would read a wrong direction for it (pose() sets the classes again).
   world.classList.add("nt"); world.classList.remove("vf", "vr");
