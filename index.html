@@ -2765,10 +2765,15 @@ function detail() {
   const faceName = { alexxL: "Left", alexxR: "Right", subL: "Left", subR: "Right", ty1: "Upper", ty2: "Lower", avFL: "Front left", avFR: "Front right", avBL: "Back left", avBR: "Back right", vac: "Vacuum and supply case" };
   const faces = `<div class="faces">${set.map((k) => `<div class="fr">${set.length > 1 ? `<span>${faceName[k] || (UNITS[k].of ? "Power supply" : UNITS[k].model)}</span>` : ""}${[["front", "Front panel"], ["rear", "Rear panel"]].map(([f, t]) => `<button class="btn" data-face="${k}:${f}" aria-pressed="${state.sel === k && state.zoom === f && !state.fit}">${t}</button>`).join("")}</div>`).join("")}</div>`;
   let h = `<div class="plate"><span class="mk">${u.maker === "CH" ? "CH Precision" : u.maker}</span><div class="row"><h2>${u.model}</h2><span class="tag">${u.name}</span></div></div>${faces}
-    <p class="blurb">${BLURB[key] || ""}${psu ? " " + BLURB[psu] : ""}</p>
-    <div class="spec">${u.w} × ${u.d} × ${u.h} mm (W × D × H) · ${u.kg}${pair ? " each" : ""}<br>${place}${sup ? `<br>${sup === "vac" ? "Vacuum and power supply" : sup === "x1" ? "X1 power supply" : "Power supply"}: ${UNITS[sup].w} × ${UNITS[sup].d} × ${UNITS[sup].h} mm · ${posOf(sup)}` : ""}</div>`;
+    <p class="blurb">${BLURB[key] || ""}${psu ? " " + BLURB[psu] : ""}</p>`;
   if (facts.length) h += `<div class="tiles">${facts.map(([n, v]) => `<div class="tile"><div class="n">${n}</div><div class="s">${v}</div></div>`).join("")}</div>`;
-  if (SPECS[key]) h += `<div class="sub">Manufacturer's figures</div>` + SPECS[key].map(([cap, src, rows]) => `<dl class="figs">${cap ? `<div class="cap">${cap}</div>` : ""}${rows.map(([n, v]) => `<dt>${n}</dt><dd>${v}</dd>`).join("")}<div class="src">Source: ${src}</div></dl>`).join("");
+  // size and weight lead the maker's figures, and where the cases stand follows as its own list (the owner, 2026-12-02:
+  // no separate line of text for them)
+  const supName = sup === "vac" ? "Vacuum and supply case" : sup === "x1" ? "X1 power supply" : "Power supply", dims = (q) => `${q.w} × ${q.d} × ${q.h} mm (W × D × H)`;
+  const size = [["Dimensions", dims(u)], ...(sup ? [[supName, dims(UNITS[sup])]] : []), ["Weight", u.kg + (pair ? " each" : "")]];
+  const figs = (cap, src, rows) => `<dl class="figs">${cap ? `<div class="cap">${cap}</div>` : ""}${rows.map(([n, v]) => `<dt>${n}</dt><dd>${v}</dd>`).join("")}${src ? `<div class="src">Source: ${src}</div>` : ""}</dl>`;
+  h += `<div class="sub">Manufacturer's figures</div>` + (SPECS[key] || [[null, null, []]]).map(([cap, src, rows], i) => figs(cap, src, i ? rows : [...size, ...rows])).join("");
+  h += `<div class="sub">Placement</div>` + figs(null, null, [[sup ? u.model : "Position", place], ...(sup ? [[supName, posOf(sup)]] : [])]);
   // isolation base and feet: one row a case, or one row when the cases share a base or have none
   if (key in BASE) { const b = (k) => (BASE[k] ? `HRS ${BASE[k][0]} with ${BASE[k][1]} feet` : "");
     const rows = key === "m10" ? [`The amplifier and its supply share one ${b("m10")}.`] : key === "ty1" ? ["None. Both stand on the stand's lower shelf."]
