@@ -2756,10 +2756,6 @@ function detail() {
   document.querySelectorAll("[data-z]").forEach((b) => (b.disabled = false));
   // The card is for the whole set the tapped unit belongs to: a pair of speakers, a unit with its power supply.
   const set = setOf(state.sel), key = set[0], u = UNITS[key], psu = set.find((k) => UNITS[k].of === key) || COMP[key], pair = set.length > 1 && !psu, sup = psu || SHARED[key];
-  const posOf = (k) => { const where = standOf(k), pos = layout(where).items[k], lv = where.levels[pos.level];
-    if (where.type === "floor") return where.where;
-    return `${where.name}, shelf ${where.levels.length - pos.level} from the top${lv.items.length > 1 ? `, ${pos.stack === lv.items.length - 1 ? "top" : "bottom"} of the stack` : ""}${lv.base === false ? " (no isolation base)" : ""} · ${where.where}`; };
-  const place = pair ? (key === "alexxL" ? "Front wall, left and right, toed in" : key === "subL" ? "Front wall, left and right of the amplifier stand" : key === "ty1" ? "Amplifier stand, bottom shelf, one on the other" : "One in each corner of the room") : posOf(key);
   const facts = set.flatMap((k) => (UNITS[k].tiles || []).filter(([n]) => FACT.has(n))).filter((r, i, a) => a.findIndex((q) => q[0] === r[0]) === i), links = linkTiles(set);
   // a Front and a Rear button for every unit of the set, right under the title
   const faceName = { alexxL: "Left", alexxR: "Right", subL: "Left", subR: "Right", ty1: "Upper", ty2: "Lower", avFL: "Front left", avFR: "Front right", avBL: "Back left", avBR: "Back right", vac: "Vacuum and supply case" };
@@ -2767,13 +2763,12 @@ function detail() {
   let h = `<div class="plate"><span class="mk">${u.maker === "CH" ? "CH Precision" : u.maker}</span><div class="row"><h2>${u.model}</h2><span class="tag">${u.name}</span></div></div>${faces}
     <p class="blurb">${BLURB[key] || ""}${psu ? " " + BLURB[psu] : ""}</p>`;
   if (facts.length) h += `<div class="tiles">${facts.map(([n, v]) => `<div class="tile"><div class="n">${n}</div><div class="s">${v}</div></div>`).join("")}</div>`;
-  // size and weight lead the maker's figures, and where the cases stand follows as its own list (the owner, 2026-12-02:
-  // no separate line of text for them)
+  // size and weight lead the maker's figures, (the owner, 2026-12-02: no separate line of text for them, and no
+  // list of where the cases stand)
   const supName = sup === "vac" ? "Vacuum and supply case" : sup === "x1" ? "X1 power supply" : "Power supply", dims = (q) => `${q.w} × ${q.d} × ${q.h} mm (W × D × H)`;
   const size = [["Dimensions", dims(u)], ...(sup ? [[supName, dims(UNITS[sup])]] : []), ["Weight", u.kg + (pair ? " each" : "")]];
   const figs = (cap, src, rows) => `<dl class="figs">${cap ? `<div class="cap">${cap}</div>` : ""}${rows.map(([n, v]) => `<dt>${n}</dt><dd>${v}</dd>`).join("")}${src ? `<div class="src">Source: ${src}</div>` : ""}</dl>`;
   h += `<div class="sub">Manufacturer's figures</div>` + (SPECS[key] || [[null, null, []]]).map(([cap, src, rows], i) => figs(cap, src, i ? rows : [...size, ...rows])).join("");
-  h += `<div class="sub">Placement</div>` + figs(null, null, [[sup ? u.model : "Position", place], ...(sup ? [[supName, posOf(sup)]] : [])]);
   // isolation base and feet: one row a case, or one row when the cases share a base or have none
   if (key in BASE) { const b = (k) => (BASE[k] ? `HRS ${BASE[k][0]} with ${BASE[k][1]} feet` : "");
     const rows = key === "m10" ? [`The amplifier and its supply share one ${b("m10")}.`] : key === "ty1" ? ["None. Both stand on the stand's lower shelf."]
