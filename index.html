@@ -1934,7 +1934,7 @@ function roomHTML() {
 // overview fit: measured, not computed, because the projected room depends on yaw, pitch and perspective. After a draw,
 // take the screen bounds of the room outline and the units, then scale and shift so they sit inside the stage margins
 // (clear of the view buttons on top and the zoom controls at the bottom). Cached per view and stage size.
-const FIT = {}, FIT_M = { l: 24, r: 24, t: 60, b: 46 }, STAGE_H = {}; // STAGE_H: fitted stage height per view and stage width
+const FIT = {}, FIT_M = { l: 24, r: 24, t: 12, b: 46 }, STAGE_H = {}; // STAGE_H: fitted stage height per view and stage width
 // Fits are kept in localStorage, so a view fitted on an earlier visit needs one build, not three. The key holds a hash of
 // the stands and unit sizes; a kept fit is checked against the built scene the first time it is used and dropped if off.
 const FIT_OLD = new Set(), FIT_OK = new Set(), FIT_LS = "chrack-fit-2-" + [...JSON.stringify([STANDS, Object.values(UNITS).map((u) => [u.w, u.h, u.d]), FIT_M])].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 7);
@@ -2026,8 +2026,10 @@ function build(mul = 1, fitting = false) {
     let newH = false;
     if (!STAGE_H[hk]) {
       newH = true;
-      const m = fitBounds(), need = Math.round(m.bh + m.mv + (VIEW_SET[state.view] ? 8 : 20));
-      STAGE_H[hk] = need < st.clientHeight - 20 ? Math.max(300, need) : st.clientHeight;
+      const m = fitBounds(), need = Math.round(m.bh + m.mv + 8);
+      // The view buttons are above the stage, not on it, so the top margin is small, and the stage is as low as the
+      // scene needs (the owner, 2026-12-02: the isometric views left empty bands; a phone was held at 300 px).
+      STAGE_H[hk] = need < st.clientHeight - 20 ? Math.max(200, need) : st.clientHeight;
       // A new stage height changes the fit key, and the rebuild used to find no fit under it: it fitted again and built a
       // third time (first visit to a view: three builds, measured 2026-12-02). So take the height now, fit the scene
       // already built to it, and keep that fit under the new key. S0 depends on the stage height, hence the new base.
