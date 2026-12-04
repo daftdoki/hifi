@@ -91,6 +91,9 @@ button:focus-visible { outline: 1px solid var(--glow); outline-offset: 2px; }
 .cables, .cables * { pointer-events: none; }
 /* a line takes a tap along its stroke only (an 18 px band), so the empty part of its face lets taps through */
 .cables .hit { pointer-events: stroke; cursor: pointer; }
+/* the Cables button by Reset: off hides every connection line */
+.stage.nolinks .cable, .stage.nolinks .cables { visibility: hidden !important; }
+.zoomui button[aria-pressed="false"] { color: var(--faint); }
 /* the connection pop-up */
 .linkpop { position: absolute; z-index: 20; width: min(300px, calc(100% - 16px)); padding: 12px 34px 12px 14px; display: grid; gap: 6px; font-size: 13.5px; }
 .linkpop.frame { background-color: #070b11; box-shadow: 0 10px 34px rgba(0,0,0,.6); }
@@ -631,7 +634,7 @@ body { min-height: 100vh; }
         <div class="vg"><span>Gear, from behind</span><div class="seg"><button data-v="wallr" aria-pressed="false">Front wall</button><button data-v="sider" aria-pressed="false">Racks</button></div></div>
         <div class="vg end"><span>Selected component</span><div class="seg"><button data-z="front" aria-pressed="false">Front</button><button data-z="rear" aria-pressed="false">Back</button></div></div>
       </div>
-      <div class="stage" id="stage"><div class="pan" id="pan"><div class="cam" id="cam"><div class="world" id="world"></div></div></div><div class="zoomui"><span id="zlabel">100%</span><button id="zreset" aria-label="Reset the view and the selection">Reset</button></div></div>
+      <div class="stage" id="stage"><div class="pan" id="pan"><div class="cam" id="cam"><div class="world" id="world"></div></div></div><div class="zoomui"><span id="zlabel">100%</span><button id="zlinks" aria-pressed="true" aria-label="Show or hide the connections">Cables on</button><button id="zreset" aria-label="Reset the view and the selection">Reset</button></div></div>
       <div class="legend" id="legend"></div>
     </div>
     <div class="side"><div class="tour frame"><div class="hd"><span class="t">Components</span><span class="i">Pick one for a close-up</span></div><div id="tour"></div></div><div class="detail frame"><div class="hd"><span class="t">Detail</span><span class="i">Panels, figures, connections</span></div><div class="detailb" id="detail" aria-live="polite"></div></div></div>
@@ -2230,10 +2233,10 @@ function prism(o) {
 // Three chairs, all invented and none a real product. "light" is the first one. "shell" and "ottoman" take their form from
 // the mid-century moulded-shell lounge: three separate shells (seat, back, head), a thick pad on each, pad arms and a
 // five-star swivel base. The shells are filled with the look's chair colour, so every look colours them.
-let CHAIR = "light";
+let CHAIR = "lightott";
 const CHAIRS = {
-  light: { name: "Light-line lounge", model: "light-line lounge", finish: "Black shell with light lines" },
   lightott: { name: "Light-line lounge and ottoman", model: "light-line lounge and ottoman", finish: "Black shell with light lines, ottoman" },
+  light: { name: "Light-line lounge", model: "light-line lounge", finish: "Black shell with light lines" },
   shell: { name: "Shell lounge", model: "three-shell lounge", finish: "Three curved shells in the look's colour, dark striped pads" },
   leaf: { name: "Leaf lounge", model: "leaf lounge", finish: "One curved shell in the look's colour with raised sides, dark striped pad, pedestal base" },
   leafott: { name: "Leaf lounge and ottoman", model: "leaf lounge and ottoman", finish: "One curved shell in the look's colour with raised sides, dark striped pad, pedestal base, ottoman" },
@@ -3489,6 +3492,8 @@ addEventListener("pointermove", (e) => {
 const endPtr = (e) => { const had = ptrs.has(e.pointerId); ptrs.delete(e.pointerId); if (!ptrs.size) stageEl.classList.remove("dragging"); pinch0 = 0; if (had && !ptrs.size && dragDist > 6) cullOffscreen(); };
 addEventListener("pointerup", endPtr); addEventListener("pointercancel", endPtr);
 document.getElementById("zreset").addEventListener("click", resetAll);
+// the connections show until the Cables button turns them off; the choice lasts until the page is loaded again
+document.getElementById("zlinks").addEventListener("click", (e) => { const on = stageEl.classList.toggle("nolinks") === false; e.currentTarget.setAttribute("aria-pressed", on); e.currentTarget.textContent = on ? "Cables on" : "Cables off"; if (!on && state.link) closeLink(); });
 let rt, lastW = innerWidth; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => {
   // a width change refits the stage height from the CSS default; a height-only change (phone toolbars) keeps it
   if (innerWidth !== lastW) { lastW = innerWidth; stageEl.style.height = ""; for (const k in STAGE_H) delete STAGE_H[k]; FIT_OK.clear(); }
@@ -3534,9 +3539,9 @@ const lookFromUrl = () => { try { const q = new URLSearchParams(location.search)
   // a new look redraws the scene at the current zoom and keeps the selection
   const change = (key, keep) => { setLook(key); closeLink(false); build(state.zoom ? zoomMul() : 1); detail(); if (keep) { try { localStorage.setItem("chrack-look", LOOK); } catch (e) {} try { history.replaceState(null, "", "#" + LOOK); } catch (e) {} } };
   s.addEventListener("change", () => change(s.value, true));
-  // the chair: ?chair=name, the stored choice, then the first one
+  // the chair: ?chair=name, the stored choice, then the light-line lounge with its ottoman
   const cs = document.getElementById("chairsel"); cs.innerHTML = Object.entries(CHAIRS).map(([key, c]) => `<option value="${key}">${c.name}</option>`).join("");
-  const setChair = (key) => { CHAIR = CHAIRS[key] ? key : "light"; cs.value = CHAIR; UNITS.chair.model = CHAIRS[CHAIR].model; UNITS.chair.tiles[1] = ["Finish", CHAIRS[CHAIR].finish]; };
+  const setChair = (key) => { CHAIR = CHAIRS[key] ? key : "lightott"; cs.value = CHAIR; UNITS.chair.model = CHAIRS[CHAIR].model; UNITS.chair.tiles[1] = ["Finish", CHAIRS[CHAIR].finish]; };
   let c = null; try { c = new URLSearchParams(location.search).get("chair"); } catch (e) {} if (!CHAIRS[c]) try { c = localStorage.getItem("chrack-chair"); } catch (e) {}
   setChair(c);
   cs.addEventListener("change", () => { setChair(cs.value); try { localStorage.setItem("chrack-chair", CHAIR); } catch (e) {} build(state.zoom ? zoomMul() : 1); detail(); });
