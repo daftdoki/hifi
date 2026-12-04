@@ -2528,6 +2528,10 @@ function build(mul = 1, fitting = false) {
   // each overview view has its own stage height: the CSS default until the view is fitted, then the fitted height
   if (overview && !fitting) st.style.height = STAGE_H[hk] ? `${STAGE_H[hk]}px` : "";
   else if (state.zoom && !fitting) st.style.height = "";
+  // A fit with no fitted height is the fit to the CSS default height. After a width change and back (a phone turned, a
+  // folding phone opened) the heights are gone but that fit was still here, so the view was never fitted again and
+  // kept the tall default stage (the owner, 2026-12-04). Drop it, and the fit below runs and sets the height.
+  if (overview && !fitting && !build.depth && cam.k === 1 && !STAGE_H[hk]) delete FIT[fitKey()];
   const fit = (overview && FIT[fitKey()]) || { k: 1, dx: 0, dy: 0 };
   SCENE.h = Math.max(...STANDS.map((st) => { const L = layout(st); return Math.max(...Object.entries(L.items).map(([k, v]) => v.y + UNITS[k].h)); })) + 100;
   SCENE.w = ROOM.right - ROOM.left + 300;
