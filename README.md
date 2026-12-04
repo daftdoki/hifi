@@ -22,6 +22,21 @@ python3 -m http.server 8765 --bind 127.0.0.1
 
 Open http://127.0.0.1:8765/ to check it, then commit `page.html` and `index.html` together. A push to `main` publishes.
 
+## Looks
+
+The page has eleven colour looks. The menu at the foot of the page chooses one, and the browser remembers the choice.
+
+A link can also choose the look:
+
+- `?look=backdraft` on a normal web address.
+- `#backdraft` where a query string does not reach the page, such as inside an embedding viewer.
+
+The names are `business` (the default), `business-light`, `backdraft`, `afterburn`, `livery`, `ember`, `neon`, `overdrive`, `synthwave`, `chroma` and `acid`. An unknown name falls back to `business`.
+
+`?frame=line` draws the section frames as a plain 2 px line with corner brackets. The default is the cut-corner frame.
+
+A look is a `data-look` value on the root element. Its colours are a token block in the stylesheet, and the `LOOKS` table in the script holds what the scene needs: the chair's light colour and any connection colours that move.
+
 ## Limits
 
 - Safari paints the whole window black above about 5,200 faces. The overview is at 5,221, of which about 2,400 are drawn. Count with `world.querySelectorAll('.f').length` after a change, and check in real Safari.

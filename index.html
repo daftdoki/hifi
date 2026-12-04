@@ -192,31 +192,453 @@ button:focus-visible { outline: 1px solid var(--glow); outline-offset: 2px; }
 @media (max-width: 480px) { .stops .g { grid-template-columns: minmax(0, 1fr); gap: 0; } }
 .side { display: grid; gap: 14px; min-width: 0; }
 @media (prefers-reduced-motion: reduce) { .world, .unit { transition: none; } }
+/* ---------- looks: one token block and a few rules per look, chosen by data-look on the root ---------- */
+:root {
+  --s-ac: #ff9a2e; --s-clk: #4da3ff; --s-dc: #3dffc4; --s-link: #a8a8a4; --s-bal: #b98cff; --s-ph: #ff6ad5; --s-spk: #b6f23c; --s-vac: #e2eaf4; --s-gnd: #ff4d5e;
+  --sel: var(--glow); --sel-glow: rgba(127,233,255,.55); --tag: var(--edge); --tagline: var(--line);
+  --b-tl: var(--edge); --b-tr: var(--edge); --b-bl: var(--edge); --b-br: var(--edge); --panel: rgba(6,9,14,.82);
+}
+.frame { background:
+  linear-gradient(var(--b-tl), var(--b-tl)) 0 0 / 16px 2px no-repeat, linear-gradient(var(--b-tl), var(--b-tl)) 0 0 / 2px 16px no-repeat,
+  linear-gradient(var(--b-tr), var(--b-tr)) 100% 0 / 16px 2px no-repeat, linear-gradient(var(--b-tr), var(--b-tr)) 100% 0 / 2px 16px no-repeat,
+  linear-gradient(var(--b-bl), var(--b-bl)) 0 100% / 16px 2px no-repeat, linear-gradient(var(--b-bl), var(--b-bl)) 0 100% / 2px 16px no-repeat,
+  linear-gradient(var(--b-br), var(--b-br)) 100% 100% / 16px 2px no-repeat, linear-gradient(var(--b-br), var(--b-br)) 100% 100% / 2px 16px no-repeat,
+  var(--panel); }
+.bar button[aria-pressed="true"], .btn[aria-pressed="true"], .stop[aria-pressed="true"] { color: var(--sel); border-bottom-color: var(--sel); text-shadow: 0 0 9px var(--sel-glow); }
+.btn[aria-pressed="true"] { border-bottom-color: var(--sel); }
+.plate .tag { color: var(--tag); border-color: var(--tagline); }
+
+/* ---------- Neon spectrum: colour as decoration ---------- */
+:root[data-look="neon"] {
+  --bg: #0a0613; --edge: #b98cff; --line: rgba(185,140,255,.3); --hair: rgba(185,140,255,.15); --grid: rgba(185,140,255,.055);
+  --glow: #7fe9ff; --sel: #ff6ad5; --sel-glow: rgba(255,106,213,.6); --tag: #ff6ad5; --tagline: rgba(255,106,213,.45);
+  --fg: #ece6f7; --dim: #a39bb8; --faint: #756c8c; --panel: rgba(10,6,19,.84);
+  --b-tl: #7fe9ff; --b-tr: #ff6ad5; --b-bl: #ff6ad5; --b-br: #7fe9ff;
+}
+:root[data-look="neon"] h1 { background: linear-gradient(90deg, #7fe9ff, #b98cff 55%, #ff6ad5); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-look="neon"] .top .rule { height: 2px; background: linear-gradient(90deg, #4da3ff, #3dffc4, #b6f23c, #ff9a2e, #ff4d5e, #ff6ad5, #b98cff, transparent); box-shadow: 0 0 10px rgba(185,140,255,.5); }
+:root[data-look="neon"] .sub { color: #b98cff; }
+:root[data-look="neon"] .sub::after { background: linear-gradient(90deg, rgba(185,140,255,.5), transparent); }
+:root[data-look="neon"] .figs dt, :root[data-look="neon"] .stops .g > span { color: #5fb9cf; }
+:root[data-look="neon"] .links:not(.plain) li b { color: var(--c); }
+:root[data-look="neon"] .plate .mk { color: #7fe9ff; }
+:root[data-look="neon"] .looks { border-bottom-color: rgba(255,106,213,.4); }
+
+:root { --selc: var(--sel); --fill: none; }
+.bar button[aria-pressed="true"], .btn[aria-pressed="true"], .stop[aria-pressed="true"], .looks button[aria-pressed="true"] { background: var(--fill); }
+:root[data-fill] .bar button[aria-pressed="true"], :root[data-fill] .btn[aria-pressed="true"], :root[data-fill] .stop[aria-pressed="true"], :root[data-fill] .looks button[aria-pressed="true"] { text-shadow: none; box-shadow: 0 0 16px var(--sel-glow); border-color: transparent; }
+
+/* ---------- Overdrive: Neon spectrum turned up ---------- */
+:root[data-look="overdrive"] {
+  --bg: #0a0514; --edge: #b98cff; --line: rgba(185,140,255,.42); --hair: rgba(185,140,255,.2); --grid: rgba(185,140,255,.08);
+  --sel: #12041c; --selc: #ff6ad5; --sel-glow: rgba(255,106,213,.65); --fill: linear-gradient(90deg, #ff6ad5, #b98cff); --tag: #7fe9ff; --tagline: rgba(127,233,255,.55);
+  --fg: #f1eafc; --dim: #b3a8cc; --faint: #8478a0; --panel: rgba(18,8,34,.86);
+  --b-tl: #7fe9ff; --b-tr: #ff6ad5; --b-bl: #ff6ad5; --b-br: #7fe9ff;
+}
+:root[data-look="overdrive"] body { background: radial-gradient(900px 500px at 12% -5%, rgba(127,233,255,.13), transparent 70%), radial-gradient(900px 600px at 95% 30%, rgba(255,106,213,.13), transparent 70%), linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 64px 64px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 64px 64px, var(--bg); background-attachment: fixed; }
+:root[data-look="overdrive"] .frame { border-image: linear-gradient(135deg, #7fe9ff, #b98cff 45%, #ff6ad5) 1; box-shadow: 0 0 26px rgba(185,140,255,.2), inset 0 0 40px rgba(185,140,255,.05); }
+:root[data-look="overdrive"] h1 { background: linear-gradient(90deg, #7fe9ff, #b98cff 50%, #ff6ad5); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 12px rgba(185,140,255,.55)); }
+:root[data-look="overdrive"] .top .rule { height: 3px; background: linear-gradient(90deg, #4da3ff, #3dffc4, #b6f23c, #ff9a2e, #ff4d5e, #ff6ad5, #b98cff); box-shadow: 0 0 14px rgba(255,106,213,.6); }
+:root[data-look="overdrive"] .top .id { color: #ff6ad5; }
+:root[data-look="overdrive"] .sub { color: #ff6ad5; text-shadow: 0 0 10px rgba(255,106,213,.5); }
+:root[data-look="overdrive"] .sub::after { height: 2px; background: linear-gradient(90deg, #ff6ad5, #b98cff 40%, transparent); }
+:root[data-look="overdrive"] .figs dt, :root[data-look="overdrive"] .stops .g > span, :root[data-look="overdrive"] .linkpop dt { color: #7fe9ff; }
+:root[data-look="overdrive"] .plate .mk { color: #7fe9ff; }
+:root[data-look="overdrive"] .plate h2 { text-shadow: 0 0 20px rgba(185,140,255,.7); }
+:root[data-look="overdrive"] .plate .tag { background: rgba(127,233,255,.12); }
+:root[data-look="overdrive"] .links:not(.plain) li b, :root[data-look="overdrive"] .linkpop .k { color: var(--c); }
+:root[data-look="overdrive"] .btn { border-color: rgba(185,140,255,.5); color: #d9c8ff; }
+:root[data-look="overdrive"] .legend { color: var(--fg); }
+
+/* ---------- Synthwave: sunset over the grid ---------- */
+:root[data-look="synthwave"] {
+  --bg: #0e0222; --edge: #ff6ad5; --line: rgba(255,106,213,.42); --hair: rgba(255,106,213,.2); --grid: rgba(255,106,213,.1);
+  --sel: #1a0420; --selc: #ff9a2e; --sel-glow: rgba(255,130,90,.7); --fill: linear-gradient(180deg, #ffd35c, #ff9a2e 45%, #ff4d8a); --tag: #ffd35c; --tagline: rgba(255,211,92,.55);
+  --fg: #fbeeff; --dim: #c4a8d6; --faint: #9478ab; --panel: rgba(24,5,44,.84);
+  --b-tl: #7fe9ff; --b-tr: #7fe9ff; --b-bl: #ff9a2e; --b-br: #ff9a2e;
+}
+:root[data-look="synthwave"] body { background: linear-gradient(180deg, transparent 0 45%, rgba(255,77,138,.2) 85%, rgba(255,154,46,.26)), linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 64px 64px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 64px 64px, linear-gradient(180deg, #0a0220, #1c0436); background-attachment: fixed; }
+:root[data-look="synthwave"] .frame { border-image: linear-gradient(180deg, #7fe9ff, #ff6ad5 55%, #ff9a2e) 1; box-shadow: 0 0 30px rgba(255,106,213,.22); }
+:root[data-look="synthwave"] h1 { background: linear-gradient(180deg, #ffe58a 15%, #ff9a2e 50%, #ff4d8a 85%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 10px rgba(255,106,213,.6)); letter-spacing: .14em; }
+:root[data-look="synthwave"] .top .rule { height: 2px; background: linear-gradient(90deg, #ff6ad5, #7fe9ff); box-shadow: 0 3px 0 rgba(255,106,213,.35), 0 6px 0 rgba(255,106,213,.15), 0 0 14px #ff6ad5; }
+:root[data-look="synthwave"] .top .id { color: #7fe9ff; }
+:root[data-look="synthwave"] .sub { color: #7fe9ff; text-shadow: 0 0 10px rgba(127,233,255,.6); }
+:root[data-look="synthwave"] .sub::after { background: linear-gradient(90deg, #7fe9ff, #ff6ad5 50%, transparent); }
+:root[data-look="synthwave"] .figs dt, :root[data-look="synthwave"] .linkpop dt { color: #ff8fdc; }
+:root[data-look="synthwave"] .stops .g > span, :root[data-look="synthwave"] .plate .mk { color: #ff9a2e; }
+:root[data-look="synthwave"] .plate h2 { color: #fff; text-shadow: 0 0 16px #ff6ad5, 2px 2px 0 rgba(127,233,255,.45); }
+:root[data-look="synthwave"] .links:not(.plain) li b, :root[data-look="synthwave"] .linkpop .k { color: var(--c); }
+:root[data-look="synthwave"] .btn { border-color: rgba(127,233,255,.5); color: #bdf3ff; }
+:root[data-look="synthwave"] .bar button, :root[data-look="synthwave"] .stop { color: #f3d6ff; }
+:root[data-look="synthwave"] .lede { color: #d9bfe8; }
+
+/* ---------- Chroma: every signal colour gets a job ---------- */
+:root[data-look="chroma"] {
+  --bg: #050507; --edge: #e2eaf4; --line: rgba(226,234,244,.24); --hair: rgba(226,234,244,.13); --grid: rgba(226,234,244,.035);
+  --sel: #050507; --selc: #7fe9ff; --sel-glow: rgba(127,233,255,.55); --fill: #7fe9ff; --tag: #050507; --tagline: transparent;
+  --fg: #f2f4f7; --dim: #a8adb6; --faint: #777c86; --panel: rgba(9,9,12,.88);
+  --b-tl: #4da3ff; --b-tr: #ff6ad5; --b-bl: #b6f23c; --b-br: #ff9a2e;
+}
+:root[data-look="chroma"] .stagewrap { border-image: linear-gradient(90deg, #4da3ff, #3dffc4) 1; }
+:root[data-look="chroma"] .tour { border-image: linear-gradient(90deg, #ff6ad5, #b98cff) 1; }
+:root[data-look="chroma"] .detail { border-image: linear-gradient(90deg, #ff9a2e, #ff4d5e) 1; }
+:root[data-look="chroma"] .top .rule { height: 6px; background: linear-gradient(90deg, #ff9a2e 0 11%, #4da3ff 11% 22%, #3dffc4 22% 33%, #a8a8a4 33% 44%, #b98cff 44% 55%, #ff6ad5 55% 66%, #b6f23c 66% 77%, #e2eaf4 77% 88%, #ff4d5e 88%); }
+:root[data-look="chroma"] h1 { background: linear-gradient(90deg, #ff9a2e, #ff4d5e, #ff6ad5, #b98cff, #4da3ff, #3dffc4, #b6f23c); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-look="chroma"] .stops .g:nth-child(1) { --g: #ff6ad5; } :root[data-look="chroma"] .stops .g:nth-child(2) { --g: #b98cff; }
+:root[data-look="chroma"] .stops .g:nth-child(3) { --g: #4da3ff; } :root[data-look="chroma"] .stops .g:nth-child(4) { --g: #b6f23c; }
+:root[data-look="chroma"] .stops .g:nth-child(5) { --g: #ff9a2e; } :root[data-look="chroma"] .stops .g:nth-child(6) { --g: #3dffc4; }
+:root[data-look="chroma"] .stops .g:nth-child(7) { --g: #ff4d5e; }
+:root[data-look="chroma"] .stops .g > span { color: var(--g); }
+:root[data-look="chroma"] .stops .g > span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; background: var(--g); box-shadow: 0 0 8px var(--g); }
+:root[data-look="chroma"] .stop[aria-pressed="true"] { background: var(--g); box-shadow: 0 0 16px var(--g); }
+:root[data-look="chroma"] .sub { --k: #3dffc4; color: #050507; }
+:root[data-look="chroma"] .sub ~ .sub { --k: #b98cff; } :root[data-look="chroma"] .sub ~ .sub ~ .sub { --k: #ff9a2e; }
+:root[data-look="chroma"] .sub { color: var(--k); }
+:root[data-look="chroma"] .sub::before { content: ""; width: 18px; height: 9px; background: var(--k); box-shadow: 0 0 9px var(--k); }
+:root[data-look="chroma"] .sub::after { height: 2px; background: linear-gradient(90deg, var(--k), transparent); }
+:root[data-look="chroma"] .plate .tag { background: #ff6ad5; font-weight: 600; box-shadow: 0 0 12px rgba(255,106,213,.6); }
+:root[data-look="chroma"] .plate .mk { color: #4da3ff; }
+:root[data-look="chroma"] .figs dt { color: #3dffc4; }
+:root[data-look="chroma"] .links:not(.plain) li { padding: 6px 10px; border-left: 3px solid var(--c); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 20%, transparent), transparent 75%); }
+:root[data-look="chroma"] .links:not(.plain) li b, :root[data-look="chroma"] .linkpop .k { color: var(--c); }
+:root[data-look="chroma"] .linkpop { --b-tl: var(--c); --b-tr: var(--c); --b-bl: var(--c); --b-br: var(--c); border-color: var(--c); }
+:root[data-look="chroma"] .btn { border-bottom-color: #ff9a2e; }
+
+/* ---------- Acid: lime and magenta on green-black ---------- */
+:root[data-look="acid"] {
+  --bg: #040a05; --edge: #b6f23c; --line: rgba(182,242,60,.36); --hair: rgba(182,242,60,.16); --grid: rgba(182,242,60,.06);
+  --sel: #071003; --selc: #b6f23c; --sel-glow: rgba(182,242,60,.6); --fill: #b6f23c; --tag: #ff6ad5; --tagline: rgba(255,106,213,.6);
+  --fg: #eef7e1; --dim: #a6b894; --faint: #76876a; --panel: rgba(6,14,8,.88);
+  --b-tl: #ff6ad5; --b-tr: #ff6ad5; --b-bl: #ff6ad5; --b-br: #ff6ad5;
+}
+:root[data-look="acid"] h1 { color: #b6f23c; text-shadow: 0 0 16px rgba(182,242,60,.6), 3px 0 0 rgba(255,106,213,.55); }
+:root[data-look="acid"] .top .rule { height: 8px; background: repeating-linear-gradient(-45deg, #b6f23c 0 7px, transparent 7px 14px); opacity: .85; }
+:root[data-look="acid"] .top .id { color: #ff6ad5; }
+:root[data-look="acid"] .frame { box-shadow: 0 0 22px rgba(182,242,60,.12); }
+:root[data-look="acid"] .sub { color: #ff6ad5; }
+:root[data-look="acid"] .sub::before { content: "//"; color: #b6f23c; letter-spacing: 0; }
+:root[data-look="acid"] .sub::after { background: repeating-linear-gradient(90deg, rgba(255,106,213,.7) 0 6px, transparent 6px 10px); }
+:root[data-look="acid"] .figs dt, :root[data-look="acid"] .stops .g > span, :root[data-look="acid"] .linkpop dt { color: #3dffc4; }
+:root[data-look="acid"] .plate .mk { color: #b6f23c; }
+:root[data-look="acid"] .plate h2 { text-shadow: 3px 0 0 rgba(255,106,213,.6), -3px 0 0 rgba(61,255,196,.45); }
+:root[data-look="acid"] .links:not(.plain) li b, :root[data-look="acid"] .linkpop .k { color: var(--c); }
+:root[data-look="acid"] .btn { border-color: rgba(182,242,60,.5); color: #d6f59a; }
+
+/* ---------- Livery: the speaker blue and the subwoofer orange ---------- */
+:root[data-look="livery"] {
+  --bg: #050a18; --edge: #6f9bff; --line: rgba(91,132,224,.46); --hair: rgba(91,132,224,.22); --grid: rgba(91,132,224,.09);
+  --sel: #170803; --selc: #f08040; --sel-glow: rgba(240,128,64,.65); --fill: linear-gradient(180deg, #f6935a, #cf5420); --tag: #ff9d66; --tagline: rgba(240,128,64,.6);
+  --fg: #eef2fb; --dim: #aab6d2; --faint: #7a87a8; --panel: rgba(10,18,44,.86);
+  --b-tl: #f08040; --b-tr: #6f9bff; --b-bl: #6f9bff; --b-br: #f08040;
+}
+:root[data-look="livery"] body { background: radial-gradient(900px 520px at 10% -5%, rgba(51,80,143,.5), transparent 70%), radial-gradient(800px 520px at 100% 60%, rgba(240,128,64,.1), transparent 70%), linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 64px 64px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 64px 64px, var(--bg); background-attachment: fixed; }
+:root[data-look="livery"] .frame { border-image: linear-gradient(135deg, #f08040, #33508f 22%, #6f9bff 60%, #33508f 80%, #f08040) 1; box-shadow: 0 0 26px rgba(63,104,200,.25), inset 0 0 50px rgba(51,80,143,.12); }
+:root[data-look="livery"] h1 { background: linear-gradient(90deg, #a9c3ff, #6f9bff 55%, #f08040); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 12px rgba(91,132,224,.55)); }
+:root[data-look="livery"] .top .rule { height: 3px; background: linear-gradient(90deg, #33508f, #6f9bff 60%, #f08040); box-shadow: 0 0 12px rgba(91,132,224,.6); }
+:root[data-look="livery"] .top .id { color: #ff9d66; }
+:root[data-look="livery"] .sub { color: #ff9d66; }
+:root[data-look="livery"] .sub::after { height: 2px; background: linear-gradient(90deg, #f08040, #33508f 45%, transparent); }
+:root[data-look="livery"] .figs dt, :root[data-look="livery"] .stops .g > span, :root[data-look="livery"] .linkpop dt, :root[data-look="livery"] .plate .mk { color: #8fb0ff; }
+:root[data-look="livery"] .plate h2 { text-shadow: 0 0 18px rgba(91,132,224,.8); }
+:root[data-look="livery"] .plate .tag { background: rgba(240,128,64,.12); }
+:root[data-look="livery"] .links:not(.plain) li b, :root[data-look="livery"] .linkpop .k { color: var(--c); }
+:root[data-look="livery"] .btn { border-color: rgba(111,155,255,.55); color: #c9d8ff; }
+
+/* ---------- Afterburn: Ember crossed with Livery ---------- */
+:root[data-look="afterburn"] {
+  --bg: #070916; --edge: #ff8a3c; --line: rgba(255,138,60,.44); --hair: rgba(255,138,60,.2); --grid: rgba(91,132,224,.1);
+  --sel: #180604; --selc: #ff6a3c; --sel-glow: rgba(255,90,60,.7); --fill: linear-gradient(90deg, #ffb347, #ff5a3c); --tag: #8fb0ff; --tagline: rgba(111,155,255,.6);
+  --fg: #fbf0e6; --dim: #b9b3c6; --faint: #86819a; --panel: rgba(12,14,36,.86);
+  --b-tl: #ffb347; --b-tr: #6f9bff; --b-bl: #6f9bff; --b-br: #ff5a3c;
+}
+:root[data-look="afterburn"] body { background: radial-gradient(900px 520px at 8% -5%, rgba(51,80,143,.55), transparent 70%), radial-gradient(900px 600px at 100% 55%, rgba(255,90,60,.16), transparent 70%), linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 64px 64px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 64px 64px, var(--bg); background-attachment: fixed; }
+:root[data-look="afterburn"] .frame { border-image: linear-gradient(135deg, #ffb347, #ff5a3c 38%, #33508f 62%, #6f9bff) 1; box-shadow: 0 0 28px rgba(255,90,60,.22), inset 0 0 50px rgba(51,80,143,.14); }
+:root[data-look="afterburn"] h1 { background: linear-gradient(90deg, #ffe0a3, #ffb347 30%, #ff5a3c 68%, #6f9bff); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 12px rgba(255,110,60,.6)); }
+:root[data-look="afterburn"] .top .rule { height: 3px; background: linear-gradient(90deg, #ff5a3c, #ffb347 45%, #6f9bff); box-shadow: 0 0 14px rgba(255,90,60,.7); }
+:root[data-look="afterburn"] .top .id { color: #8fb0ff; }
+:root[data-look="afterburn"] .sub { color: #ffb347; text-shadow: 0 0 10px rgba(255,150,60,.45); }
+:root[data-look="afterburn"] .sub::after { height: 2px; background: linear-gradient(90deg, #ffb347, #ff5a3c 40%, transparent); }
+:root[data-look="afterburn"] .figs dt, :root[data-look="afterburn"] .stops .g > span, :root[data-look="afterburn"] .linkpop dt { color: #8fb0ff; }
+:root[data-look="afterburn"] .plate .mk { color: #ffb347; }
+:root[data-look="afterburn"] .plate h2 { text-shadow: 0 0 18px rgba(255,110,60,.75); }
+:root[data-look="afterburn"] .plate .tag { background: rgba(111,155,255,.14); }
+:root[data-look="afterburn"] .links:not(.plain) li b, :root[data-look="afterburn"] .linkpop .k { color: var(--c); }
+:root[data-look="afterburn"] .btn { border-color: rgba(111,155,255,.55); color: #c9d8ff; }
+
+/* ---------- Backdraft: three parts Ember, one part Livery ---------- */
+:root[data-look="backdraft"] {
+  --bg: #0f0607; --edge: #ff9a2e; --line: rgba(255,154,46,.4); --hair: rgba(255,154,46,.18); --grid: rgba(255,154,46,.06);
+  --sel: #170603; --selc: #ff4d5e; --sel-glow: rgba(255,77,94,.65); --fill: linear-gradient(90deg, #ff9a2e, #ff4d5e); --tag: #8fb0ff; --tagline: rgba(111,155,255,.6);
+  --fg: #fbeedd; --dim: #c2a78e; --faint: #927a66; --panel: rgba(24,10,8,.87);
+  --b-tl: #ff9a2e; --b-tr: #ff4d5e; --b-bl: #ff4d5e; --b-br: #6f9bff;
+}
+:root[data-look="backdraft"] body { background: radial-gradient(1000px 520px at 88% -10%, rgba(255,77,94,.17), transparent 70%), radial-gradient(700px 480px at 0% 75%, rgba(51,80,143,.26), transparent 70%), linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 64px 64px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 64px 64px, var(--bg); background-attachment: fixed; }
+:root[data-look="backdraft"] .frame { border-image: linear-gradient(135deg, #ffb347, #ff9a2e 30%, #ff4d5e 91%, #6f9bff) 1; box-shadow: 0 0 26px rgba(255,100,60,.2); }
+:root[data-look="backdraft"] h1 { background: linear-gradient(90deg, #ffd08a, #ff9a2e 42%, #ff4d5e); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 10px rgba(255,100,60,.5)); }
+:root[data-look="backdraft"] .top .rule { height: 3px; background: linear-gradient(90deg, #ff9a2e, #ff4d5e 88%, #6f9bff); box-shadow: 0 0 12px rgba(255,77,94,.6); }
+:root[data-look="backdraft"] .top .id { color: #8fb0ff; }
+:root[data-look="backdraft"] .sub { color: #ff6b6b; }
+:root[data-look="backdraft"] .sub::after { height: 2px; background: linear-gradient(90deg, #ff4d5e, #ff9a2e 35%, transparent); }
+:root[data-look="backdraft"] .figs dt, :root[data-look="backdraft"] .stops .g > span, :root[data-look="backdraft"] .linkpop dt { color: #ffb561; }
+:root[data-look="backdraft"] .plate .mk { color: #ff9a2e; }
+:root[data-look="backdraft"] .plate h2 { text-shadow: 0 0 18px rgba(255,120,60,.65); }
+:root[data-look="backdraft"] .plate .tag { background: rgba(111,155,255,.14); }
+:root[data-look="backdraft"] .links:not(.plain) li b, :root[data-look="backdraft"] .linkpop .k { color: var(--c); }
+:root[data-look="backdraft"] .btn { border-color: rgba(255,154,46,.5); color: #ffd3a1; }
+
+/* ---------- Business: colours only. Charcoal, white and one yellow ---------- */
+:root[data-look="business"] {
+  --bg: #151314; --edge: #f4f2ee; --line: rgba(244,242,238,.34); --hair: rgba(244,242,238,.15); --grid: rgba(244,242,238,.04);
+  --sel: #151314; --selc: #fdb813; --sel-glow: transparent; --fill: #fdb813; --tag: #fdb813; --tagline: rgba(253,184,19,.6);
+  --fg: #f6f4f1; --dim: #b8b3af; --faint: #878280; --panel: rgba(35,31,32,.92);
+  --b-tl: #fdb813; --b-tr: #f4f2ee; --b-bl: #f4f2ee; --b-br: #f4f2ee;
+  --hd-fill: #f4f2ee; --fb: linear-gradient(135deg, #fdb813 0 7%, #f4f2ee 7%);
+}
+:root[data-look="business"] .links:not(.plain) li b, :root[data-look="business"] .linkpop .k { color: var(--c); }
+:root[data-look="business"] .linkpop.frame { --fbg: #1b1819; background-color: #1b1819; }
+
+/* ---------- Business light: the same three colours on a light ground ---------- */
+:root[data-look="business-light"] {
+  color-scheme: light;
+  --bg: #f3f1ed; --ink: #ece9e4; --edge: #231f20; --line: rgba(35,31,32,.4); --hair: rgba(35,31,32,.16); --grid: rgba(35,31,32,.05);
+  --sel: #231f20; --selc: #fdb813; --sel-glow: transparent; --fill: #fdb813; --tag: #231f20; --tagline: #fdb813;
+  --fg: #1d1a1b; --dim: #55504e; --faint: #716c69; --panel: rgba(255,255,255,.94);
+  --b-tl: #fdb813; --b-tr: #231f20; --b-bl: #231f20; --b-br: #231f20;
+  --hd-fill: #231f20; --hd-ink: #ffffff; --fb: linear-gradient(135deg, #fdb813 0 7%, #231f20 7%);
+}
+:root[data-look="business-light"] .plate .tag { background: #fdb813; }
+:root[data-look="business-light"] .links:not(.plain) li b, :root[data-look="business-light"] .linkpop .k { color: var(--c); }
+:root[data-look="business-light"] .linkpop.frame { --fbg: #ffffff; background-color: #ffffff; box-shadow: 0 10px 30px rgba(35,31,32,.22); }
+:root[data-look="business-light"] .zoomui button { background: rgba(255,255,255,.8); }
+:root[data-look="business-light"] .zoomui { color: #c9c6c2; }
+:root[data-look="business-light"] .lk, :root[data-look="business-light"] .links li i { box-shadow: none; }
+
+/* ---------- Ember: the warm colours against the blue scene ---------- */
+:root[data-look="ember"] {
+  --bg: #100604; --edge: #ff9a2e; --line: rgba(255,154,46,.38); --hair: rgba(255,154,46,.17); --grid: rgba(255,154,46,.06);
+  --sel: #170603; --selc: #ff4d5e; --sel-glow: rgba(255,77,94,.65); --fill: linear-gradient(90deg, #ff9a2e, #ff4d5e); --tag: #ff6ad5; --tagline: rgba(255,106,213,.55);
+  --fg: #fbeedd; --dim: #c2a78e; --faint: #927a66; --panel: rgba(24,10,6,.87);
+  --b-tl: #ff9a2e; --b-tr: #ff4d5e; --b-bl: #ff4d5e; --b-br: #ff6ad5;
+}
+:root[data-look="ember"] body { background: radial-gradient(1000px 500px at 85% -10%, rgba(255,77,94,.16), transparent 70%), linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 64px 64px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 64px 64px, var(--bg); background-attachment: fixed; }
+:root[data-look="ember"] .frame { border-image: linear-gradient(135deg, #ff9a2e, #ff4d5e 55%, #ff6ad5) 1; box-shadow: 0 0 26px rgba(255,110,60,.18); }
+:root[data-look="ember"] h1 { background: linear-gradient(90deg, #ffd08a, #ff9a2e 40%, #ff4d5e 75%, #ff6ad5); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-look="ember"] .top .rule { height: 3px; background: linear-gradient(90deg, #ff9a2e, #ff4d5e, #ff6ad5, transparent); box-shadow: 0 0 12px rgba(255,77,94,.6); }
+:root[data-look="ember"] .sub { color: #ff6b6b; }
+:root[data-look="ember"] .sub::after { background: linear-gradient(90deg, #ff4d5e, transparent); }
+:root[data-look="ember"] .figs dt, :root[data-look="ember"] .stops .g > span, :root[data-look="ember"] .linkpop dt { color: #ffb561; }
+:root[data-look="ember"] .plate .mk { color: #ff9a2e; }
+:root[data-look="ember"] .plate h2 { text-shadow: 0 0 18px rgba(255,120,60,.6); }
+:root[data-look="ember"] .links:not(.plain) li b, :root[data-look="ember"] .linkpop .k { color: var(--c); }
+:root[data-look="ember"] .btn { border-color: rgba(255,154,46,.5); color: #ffd3a1; }
+
+/* a connection row takes its signal colour: a bar at the left, a tint behind, the label in the colour */
+body { min-height: 100vh; }
+:root[data-fill] .btn[aria-pressed="true"] { color: var(--sel); }
+:root[data-fill] .links:not(.plain), :root[data-look="chroma"] .links:not(.plain) { gap: 5px; }
+:root[data-fill] .links:not(.plain) li, :root[data-look="chroma"] .links:not(.plain) li { padding: 6px 10px; border-left: 2px solid var(--c); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 16%, transparent), transparent 72%); }
+
+/* ---------- frames: a 2 px line, a title tab with an inline instruction, grouped views ---------- */
+:root { --hd-fill: var(--edge); --hd-ink: #07080c; --rail: var(--line); }
+.frame { border-width: 2px; background-size: 24px 3px, 3px 24px, 24px 3px, 3px 24px, 24px 3px, 3px 24px, 24px 3px, 3px 24px, auto; }
+.hd { display: flex; align-items: stretch; min-height: 32px; border-bottom: 2px solid var(--line); background: linear-gradient(90deg, color-mix(in srgb, var(--edge) 16%, transparent), transparent 75%); min-width: 0; }
+.hd .t { display: flex; align-items: center; flex: none; padding: 0 30px 0 14px; font: 600 12.5px var(--display); letter-spacing: .18em; text-transform: uppercase; color: var(--hd-ink); background: var(--hd-fill); clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); }
+.hd .i { flex: 1; min-width: 0; align-self: center; padding: 5px 12px 5px 6px; font: 500 12px/1.3 var(--display); letter-spacing: .07em; text-transform: uppercase; color: var(--dim); }
+.hd .i .lk { margin-right: 10px; }
+.hd::after { content: ""; flex: none; align-self: center; width: 34px; height: 8px; margin-right: 12px; background: repeating-linear-gradient(90deg, var(--edge) 0 3px, transparent 3px 7px); opacity: .7; }
+.stagewrap > .hd { margin: -10px -12px 0; }
+.tour > .hd { margin: -12px -16px 0; }
+.detail > .hd { margin: -18px -18px 0; }
+.linkpop > .hd { margin: -12px -34px 2px -14px; padding-right: 30px; }
+.linkpop > .hd::after { display: none; }
+.linkpop .x { top: 3px; right: 4px; }
+.linkpop .hd .i { color: var(--c); }
+/* the views: four labelled groups of segments, in place of one run of buttons */
+.bar.views { gap: 10px 18px; padding: 11px 0 11px; align-items: end; }
+.vg { display: grid; gap: 4px; min-width: 0; }
+.vg > span { font: 500 10px var(--display); letter-spacing: .18em; text-transform: uppercase; color: var(--faint); }
+.seg { display: flex; border: 1px solid var(--line); }
+.bar.views .seg button { margin: 0; padding: 7px 11px 6px; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.vg.end { margin-left: auto; }
+/* a corner view shows which corner of the room the camera stands in, drawn as a plan with the front wall at the top */
+.cn { position: relative; width: 11px; height: 11px; border: 1px solid currentColor; opacity: .9; flex: none; }
+.cn::after { content: ""; position: absolute; width: 5px; height: 5px; background: currentColor; }
+.cn.c1::after { right: -3px; bottom: -3px; } .cn.c2::after { left: -3px; bottom: -3px; } .cn.c3::after { left: -3px; top: -3px; } .cn.c4::after { right: -3px; top: -3px; }
+.legend { align-items: center; }
+.legend .lh { font: 600 10.5px var(--display); letter-spacing: .18em; color: var(--hd-fill-ink, var(--edge)); padding-right: 12px; margin-right: -4px; border-right: 1px solid var(--line); }
+.legend .lh b { font-weight: 500; color: var(--faint); letter-spacing: .1em; margin-left: 8px; }
+@media (max-width: 560px) { .hd .t { padding: 0 24px 0 10px; font-size: 11.5px; letter-spacing: .14em; } .hd .i { font-size: 11px; letter-spacing: .04em; } .hd::after { display: none; } .vg.end { margin-left: 0; } }
+/* the list as rows: maker and model, then what it is, as one phrase */
+.stops { gap: 9px; }
+.stops .g { align-items: start; }
+.stops .g > span { padding-top: 6px; }
+.stops .g > div { display: grid; gap: 1px; }
+.stop { display: block; width: 100%; text-align: left; padding: 4px 8px 3px; font: 500 14px/1.35 var(--body); letter-spacing: 0; text-transform: none; }
+.stop small { font: inherit; font-weight: 400; color: var(--dim); text-shadow: none; }
+.stop[aria-pressed="true"] small { color: inherit; }
+
+/* per look: the tab colour, kept apart from the colour of a selected control */
+:root[data-look="overdrive"] { --hd-fill: linear-gradient(90deg, #7fe9ff, #b98cff); }
+:root[data-look="synthwave"] { --hd-fill: linear-gradient(90deg, #7fe9ff, #ff6ad5); --rail: rgba(127,233,255,.35); }
+:root[data-look="chroma"] .stagewrap { --hd-fill: linear-gradient(90deg, #4da3ff, #3dffc4); --edge: #4da3ff; }
+:root[data-look="chroma"] .tour { --hd-fill: linear-gradient(90deg, #ff6ad5, #b98cff); }
+:root[data-look="chroma"] .detail { --hd-fill: linear-gradient(90deg, #ff9a2e, #ff4d5e); }
+:root[data-look="chroma"] .tour .hd, :root[data-look="chroma"] .tour .hd::after { --edge: #ff6ad5; }
+:root[data-look="chroma"] .detail .hd, :root[data-look="chroma"] .detail .hd::after { --edge: #ff9a2e; }
+:root[data-look="chroma"] .linkpop { --hd-fill: var(--c); }
+:root[data-look="acid"] { --hd-fill: #ff6ad5; --rail: rgba(255,106,213,.4); }
+:root[data-look="livery"] { --hd-fill: linear-gradient(90deg, #8fb0ff, #5b84e0); --rail: rgba(240,128,64,.5); }
+:root[data-look="afterburn"] { --hd-fill: linear-gradient(90deg, #8fb0ff, #5b84e0); --rail: rgba(111,155,255,.5); }
+:root[data-look="backdraft"] { --hd-fill: linear-gradient(90deg, #ffd08a, #ff9a2e); --rail: rgba(111,155,255,.45); }
+:root[data-look="ember"] { --hd-fill: linear-gradient(90deg, #ffb347, #ff9a2e); }
+/* the card's body and the list's body sit under their title bars */
+.detailb { display: grid; gap: 14px; min-width: 0; }
+/* the look menu at the foot of the page */
+.lookbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; margin-top: 22px; font: 500 10.5px var(--display); letter-spacing: .18em; text-transform: uppercase; color: var(--faint); }
+.lookbar select { font: 500 12px var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 0; padding: 5px 8px 4px; }
+/* ---------- the room per look: boundary, grid, ticks, listening ring, the glow under the gear, the ground ---------- */
+:root[data-look="neon"] .roomline { background:linear-gradient(135deg, #7fe9ff, #b98cff 50%, #ff6ad5);opacity:1 }
+:root[data-look="neon"] .roomgrid { background:#b98cff;opacity:0.3 }
+:root[data-look="neon"] .halo { background:#b98cff;opacity:0.16 }
+:root[data-look="neon"] .foot { background:#b98cff;opacity:.9 }
+:root[data-look="neon"] .roomtick { background:#ff6ad5;opacity:.85 }
+:root[data-look="neon"] .listen { border-color:#7fe9ff;opacity:.9 }
+:root[data-look="neon"] .stagewrap.frame { background-color: #0b0716; --fbg: #0b0716; }
+:root[data-look="neon"] .stage { background: radial-gradient(60% 55% at 50% 60%, rgba(185,140,255,.16), transparent 75%); }
+:root[data-look="overdrive"] .roomline { background:linear-gradient(135deg, #7fe9ff, #ff6ad5);opacity:1 }
+:root[data-look="overdrive"] .roomgrid { background:#ff6ad5;opacity:0.4 }
+:root[data-look="overdrive"] .halo { background:#ff6ad5;opacity:0.22 }
+:root[data-look="overdrive"] .foot { background:#ff6ad5;opacity:.9 }
+:root[data-look="overdrive"] .roomtick { background:#7fe9ff;opacity:.85 }
+:root[data-look="overdrive"] .listen { border-color:#7fe9ff;opacity:.9 }
+:root[data-look="overdrive"] .stagewrap.frame { background-color: #0d0620; --fbg: #0d0620; }
+:root[data-look="overdrive"] .stage { background: radial-gradient(45% 50% at 28% 45%, rgba(127,233,255,.2), transparent 75%), radial-gradient(45% 50% at 72% 62%, rgba(255,106,213,.22), transparent 75%); }
+:root[data-look="synthwave"] .roomline { background:linear-gradient(135deg, #7fe9ff, #ff6ad5 45%, #ff9a2e);opacity:1 }
+:root[data-look="synthwave"] .roomgrid { background:#ff6ad5;opacity:0.5 }
+:root[data-look="synthwave"] .halo { background:#ff4d8a;opacity:0.22 }
+:root[data-look="synthwave"] .foot { background:#ff4d8a;opacity:.9 }
+:root[data-look="synthwave"] .roomtick { background:#7fe9ff;opacity:.85 }
+:root[data-look="synthwave"] .listen { border-color:#ffd35c;opacity:.9 }
+:root[data-look="synthwave"] .stagewrap.frame { background-color: #12032a; --fbg: #12032a; }
+:root[data-look="synthwave"] .stage { background: radial-gradient(70% 60% at 50% 78%, rgba(255,77,138,.3), rgba(255,154,46,.1) 50%, transparent 78%); }
+:root[data-look="chroma"] .roomline { background:#e2eaf4;opacity:1 }
+:root[data-look="chroma"] .roomgrid { background:linear-gradient(135deg, #ff9a2e, #4da3ff 20%, #3dffc4 40%, #b98cff 60%, #ff6ad5 80%, #b6f23c);opacity:0.6 }
+:root[data-look="chroma"] .halo { background:#e2eaf4;opacity:0.09 }
+:root[data-look="chroma"] .foot { background:#e2eaf4;opacity:.9 }
+:root[data-look="chroma"] .roomtick { background:#ff6ad5;opacity:.85 }
+:root[data-look="chroma"] .listen { border-color:#3dffc4;opacity:.9 }
+:root[data-look="chroma"] .stagewrap.frame { background-color: #050507; --fbg: #050507; }
+:root[data-look="acid"] .roomline { background:#b6f23c;opacity:1 }
+:root[data-look="acid"] .roomgrid { background:#b6f23c;opacity:0.32 }
+:root[data-look="acid"] .halo { background:#b6f23c;opacity:0.14 }
+:root[data-look="acid"] .foot { background:#b6f23c;opacity:.9 }
+:root[data-look="acid"] .roomtick { background:#ff6ad5;opacity:.85 }
+:root[data-look="acid"] .listen { border-color:#ff6ad5;opacity:.9 }
+:root[data-look="acid"] .stagewrap.frame { background-color: #040a05; --fbg: #040a05; }
+:root[data-look="acid"] .stage { background: radial-gradient(60% 55% at 50% 60%, rgba(182,242,60,.1), transparent 75%); }
+:root[data-look="ember"] .roomline { background:linear-gradient(135deg, #ff9a2e, #ff4d5e 55%, #ff6ad5);opacity:1 }
+:root[data-look="ember"] .roomgrid { background:#ff9a2e;opacity:0.32 }
+:root[data-look="ember"] .halo { background:#ff4d5e;opacity:0.18 }
+:root[data-look="ember"] .foot { background:#ff4d5e;opacity:.9 }
+:root[data-look="ember"] .roomtick { background:#ffd08a;opacity:.85 }
+:root[data-look="ember"] .listen { border-color:#ff6ad5;opacity:.9 }
+:root[data-look="ember"] .stagewrap.frame { background-color: #120705; --fbg: #120705; }
+:root[data-look="ember"] .stage { background: radial-gradient(60% 55% at 55% 62%, rgba(255,77,94,.2), transparent 75%); }
+:root[data-look="livery"] .roomline { background:linear-gradient(135deg, #6f9bff, #5b84e0 45%, #f08040);opacity:1 }
+:root[data-look="livery"] .roomgrid { background:#5b84e0;opacity:0.42 }
+:root[data-look="livery"] .halo { background:#5b84e0;opacity:0.22 }
+:root[data-look="livery"] .foot { background:#5b84e0;opacity:.9 }
+:root[data-look="livery"] .roomtick { background:#f08040;opacity:.85 }
+:root[data-look="livery"] .listen { border-color:#f08040;opacity:.9 }
+:root[data-look="livery"] .roomline { background:linear-gradient(135deg,#cfe0ff,#6f9bff 30%,#ffffff 50%,#f6935a 70%,#ffd9c2);box-shadow:0 0 6px 1px #6f9bff,0 0 18px 4px rgba(91,132,224,.55),0 0 40px 8px rgba(240,128,64,.2);outline:1.5px solid #f08040;outline-offset:6px }
+:root[data-look="livery"] .halo { opacity:.26 }
+:root[data-look="livery"] .roomtick { background:#f6935a;opacity:1;box-shadow:0 0 10px 2px rgba(240,128,64,.9) }
+:root[data-look="livery"] .stagewrap.frame { background-color: #070d20; --fbg: #070d20; }
+:root[data-look="livery"] .stage { background: radial-gradient(45% 50% at 26% 42%, rgba(63,104,200,.3), transparent 75%), radial-gradient(40% 45% at 74% 64%, rgba(240,128,64,.11), transparent 75%); }
+:root[data-look="afterburn"] .roomline { background:linear-gradient(135deg, #ffe0a3, #ffb347 30%, #ffffff 50%, #ff5a3c 72%, #ff8a3c);opacity:1 }
+:root[data-look="afterburn"] .roomgrid { background:#5b84e0;opacity:0.4 }
+:root[data-look="afterburn"] .halo { background:#ff5a3c;opacity:0.24 }
+:root[data-look="afterburn"] .foot { background:#ff5a3c;opacity:.9 }
+:root[data-look="afterburn"] .roomtick { background:#8fb0ff;opacity:.85 }
+:root[data-look="afterburn"] .listen { border-color:#6f9bff;opacity:.9 }
+:root[data-look="afterburn"] .roomline { box-shadow:0 0 6px 1px #ffb347,0 0 18px 4px rgba(255,90,60,.55),0 0 42px 8px rgba(91,132,224,.24);outline:1.5px solid #6f9bff;outline-offset:6px }
+:root[data-look="afterburn"] .roomtick { opacity:1;box-shadow:0 0 10px 2px rgba(111,155,255,.9) }
+:root[data-look="afterburn"] .stagewrap.frame { background-color: #080b1c; --fbg: #080b1c; }
+:root[data-look="afterburn"] .stage { background: radial-gradient(45% 50% at 26% 40%, rgba(63,104,200,.32), transparent 75%), radial-gradient(48% 52% at 68% 66%, rgba(255,90,60,.17), transparent 75%); }
+:root[data-look="backdraft"] .roomline { background:linear-gradient(135deg, #ffd08a, #ff9a2e 28%, #ffffff 50%, #ff4d5e 76%, #ff7a3c);opacity:1 }
+:root[data-look="backdraft"] .roomgrid { background:#ff9a2e;opacity:0.3 }
+:root[data-look="backdraft"] .halo { background:#ff4d5e;opacity:0.2 }
+:root[data-look="backdraft"] .foot { background:#ff4d5e;opacity:.9 }
+:root[data-look="backdraft"] .roomtick { background:#ffd08a;opacity:.85 }
+:root[data-look="backdraft"] .listen { border-color:#6f9bff;opacity:.9 }
+:root[data-look="backdraft"] .roomline { box-shadow:0 0 6px 1px #ff9a2e,0 0 18px 4px rgba(255,77,94,.55),0 0 42px 8px rgba(255,120,60,.2);outline:1.5px solid #6f9bff;outline-offset:6px }
+:root[data-look="backdraft"] .roomtick { opacity:1;box-shadow:0 0 9px 2px rgba(255,170,90,.8) }
+:root[data-look="backdraft"] .stagewrap.frame { background-color: #130707; --fbg: #130707; }
+:root[data-look="backdraft"] .stage { background: radial-gradient(50% 52% at 60% 62%, rgba(255,77,94,.18), transparent 75%), radial-gradient(34% 40% at 22% 40%, rgba(63,104,200,.16), transparent 75%); }
+:root[data-look="business"] .roomline { background:#f4f2ee;opacity:1 }
+:root[data-look="business"] .roomgrid { background:#f4f2ee;opacity:0.17 }
+:root[data-look="business"] .halo { background:#f4f2ee;opacity:0.1 }
+:root[data-look="business"] .foot { background:#f4f2ee;opacity:.9 }
+:root[data-look="business"] .roomtick { background:#fdb813;opacity:.85 }
+:root[data-look="business"] .listen { border-color:#fdb813;opacity:.9 }
+:root[data-look="business"] .stagewrap.frame { background-color: #1b1819; --fbg: #1b1819; }
+:root[data-look="business"] .stage { background: #3c3f44; }
+:root[data-look="business-light"] .roomline { background:#f4f2ee;opacity:1 }
+:root[data-look="business-light"] .roomgrid { background:#f4f2ee;opacity:0.17 }
+:root[data-look="business-light"] .halo { background:#f4f2ee;opacity:0.1 }
+:root[data-look="business-light"] .foot { background:#f4f2ee;opacity:.9 }
+:root[data-look="business-light"] .roomtick { background:#fdb813;opacity:.85 }
+:root[data-look="business-light"] .listen { border-color:#fdb813;opacity:.9 }
+:root[data-look="business-light"] .stagewrap.frame { background-color: #ffffff; --fbg: #ffffff; }
+:root[data-look="business-light"] .stage { background: #3c3f44; }
+
+/* ---------- chrome B: cut corners. One heavy line that follows a chamfered outline; no brackets, no second line ---------- */
+:root { --fb: var(--edge); --fbg: linear-gradient(var(--panel), var(--panel)), var(--bg); --cut: 20px; }
+:root[data-look="neon"] { --fb: linear-gradient(135deg, #7fe9ff, #b98cff 50%, #ff6ad5); }
+:root[data-look="overdrive"] { --fb: linear-gradient(135deg, #7fe9ff, #b98cff 45%, #ff6ad5); }
+:root[data-look="synthwave"] { --fb: linear-gradient(180deg, #7fe9ff, #ff6ad5 55%, #ff9a2e); }
+:root[data-look="chroma"] .stagewrap { --fb: linear-gradient(90deg, #4da3ff, #3dffc4); }
+:root[data-look="chroma"] .tour { --fb: linear-gradient(90deg, #ff6ad5, #b98cff); }
+:root[data-look="chroma"] .detail { --fb: linear-gradient(90deg, #ff9a2e, #ff4d5e); }
+:root[data-look="chroma"] .linkpop { --fb: var(--c); }
+:root[data-look="acid"] { --fb: linear-gradient(135deg, #ff6ad5 0 9%, #b6f23c 9% 91%, #ff6ad5 91%); }
+:root[data-look="livery"] { --fb: linear-gradient(135deg, #f08040, #33508f 22%, #6f9bff 60%, #33508f 80%, #f08040); }
+:root[data-look="afterburn"] { --fb: linear-gradient(135deg, #ffb347, #ff5a3c 38%, #33508f 62%, #6f9bff); }
+:root[data-look="backdraft"] { --fb: linear-gradient(135deg, #ffb347, #ff9a2e 30%, #ff4d5e 91%, #6f9bff); }
+:root[data-look="ember"] { --fb: linear-gradient(135deg, #ff9a2e, #ff4d5e 55%, #ff6ad5); }
+:root[data-chrome="b"] .frame:not(.linkpop) { position: relative; }
+:root[data-chrome="b"] .frame { isolation: isolate; border: 2px solid transparent; border-image: none; background: none; box-shadow: none; }
+:root[data-chrome="b"] .stagewrap.frame, :root[data-chrome="b"] .linkpop.frame { background: none; box-shadow: none; }
+:root[data-chrome="b"] .linkpop.frame { --fbg: #070b11; --cut: 14px; }
+:root[data-chrome="b"] .frame::before, :root[data-chrome="b"] .frame::after { content: ""; position: absolute; z-index: -1; pointer-events: none; }
+:root[data-chrome="b"] .frame::before { inset: -2px; background: var(--fb); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); }
+:root[data-chrome="b"] .frame::after { inset: 0; --c2: calc(var(--cut) - 1px); background: var(--fbg); clip-path: polygon(0 0, calc(100% - var(--c2)) 0, 100% var(--c2), 100% 100%, var(--c2) 100%, 0 calc(100% - var(--c2))); }
+:root[data-chrome="b"] .hd { border-bottom-width: 2px; }
+:root[data-chrome="b"] .hd::after { margin-right: 26px; }
+:root[data-chrome="b"] .linkpop .x { right: 12px; }
+:root[data-chrome="b"][data-look="business"] .linkpop.frame { --fbg: #1b1819; }
+:root[data-chrome="b"][data-look="business-light"] .linkpop.frame { --fbg: #ffffff; }
+:root[data-chrome="b"] .linkpop > .hd { padding-right: 40px; }
 </style>
 
 <div class="wrap">
-  <div class="top"><h1>The listening room</h1><span class="rule"></span><span class="id">System tour</span></div>
+  <div class="top"><h1>Mid-life Crisis Hi-Fi</h1><span class="rule"></span><span class="id">System detail</span></div>
   <p class="lede">Every component, where it stands and what it is wired to. Tap one in the room or pick it from the list. Tap the chair to come back to this view.</p>
   <div class="layout">
     <div class="stagewrap frame">
-      <div class="bar" id="bar">
-        <button data-v="iso" aria-pressed="true">Iso 1</button>
-        <button data-v="iso2" aria-pressed="false">Iso 2</button>
-        <button data-v="iso3" aria-pressed="false">Iso 3</button>
-        <button data-v="iso4" aria-pressed="false">Iso 4</button>
-        <button data-v="wall" aria-pressed="false">Front wall</button>
-        <button data-v="side" aria-pressed="false">Racks</button>
-        <button data-v="wallr" aria-pressed="false">Wall rear</button>
-        <button data-v="sider" aria-pressed="false">Racks rear</button>
-        <span class="sp"></span>
-        <button data-z="front" aria-pressed="false">Component front</button>
-        <button data-z="rear" aria-pressed="false">Component back</button>
+      <div class="hd"><span class="t">Room</span><span class="i">Pick a view. Drag to pan.</span></div>
+      <div class="bar views" id="bar">
+        <div class="vg"><span>Room, from a corner</span><div class="seg"><button data-v="iso" aria-pressed="true"><i class="cn c2"></i>1</button><button data-v="iso2" aria-pressed="false"><i class="cn c3"></i>2</button><button data-v="iso3" aria-pressed="false"><i class="cn c4"></i>3</button><button data-v="iso4" aria-pressed="false"><i class="cn c1"></i>4</button></div></div>
+        <div class="vg"><span>Gear, from the front</span><div class="seg"><button data-v="wall" aria-pressed="false">Front wall</button><button data-v="side" aria-pressed="false">Racks</button></div></div>
+        <div class="vg"><span>Gear, from behind</span><div class="seg"><button data-v="wallr" aria-pressed="false">Front wall</button><button data-v="sider" aria-pressed="false">Racks</button></div></div>
+        <div class="vg end"><span>Selected component</span><div class="seg"><button data-z="front" aria-pressed="false">Front</button><button data-z="rear" aria-pressed="false">Back</button></div></div>
       </div>
       <div class="stage" id="stage"><div class="pan" id="pan"><div class="cam" id="cam"><div class="world" id="world"></div></div></div><div class="zoomui"><span id="zlabel">100%</span><button id="zreset" aria-label="Reset the view and the selection">Reset</button></div></div>
-      <div class="legend"><span class="k"><span class="lk" style="--c:#ff9a2e"></span>AC power</span><span class="k"><span class="lk" style="--c:#4da3ff"></span>Clock</span><span class="k"><span class="lk" style="--c:#3dffc4"></span>DC power</span><span class="k"><span class="lk" style="--c:#a8a8a4"></span>CH-Link</span><span class="k"><span class="lk" style="--c:#b98cff"></span>Balanced audio</span><span class="k"><span class="lk" style="--c:#ff6ad5"></span>Phono</span><span class="k"><span class="lk" style="--c:#b6f23c"></span>Speaker</span><span class="k"><span class="lk" style="--c:#e2eaf4"></span>Vacuum</span><span class="k"><span class="lk" style="--c:#ff4d5e"></span>Ground</span></div>
+      <div class="legend" id="legend"></div>
     </div>
-    <div class="side"><div class="tour frame" id="tour"></div><div class="detail frame" id="detail" aria-live="polite"></div></div>
+    <div class="side"><div class="tour frame"><div class="hd"><span class="t">Components</span><span class="i">Pick one for a close-up</span></div><div id="tour"></div></div><div class="detail frame"><div class="hd"><span class="t">Detail</span><span class="i">Panels, figures, connections</span></div><div class="detailb" id="detail" aria-live="polite"></div></div></div>
   </div>
+  <div class="lookbar"><label for="looksel">Look</label><select id="looksel"></select></div>
 </div>
 
 <script>
@@ -258,7 +680,7 @@ const UNITS = {
   // Listening chair (the owner, 2026-12-01: "think Tron lounge chair"). An invented design, not a real product: a low black
   // shell with light lines on its edges. The sizes are the drawing's own.
   chair: { name: "Listening chair", model: "light-line lounge", maker: "Concept", w: 820, d: 950, h: 1060, kg: "not a real product", src: "an invented design, drawn for this picture; no real chair was measured", kind: "chair",
-    tiles: [["Type", "Lounge chair"], ["Finish", "Black shell, cyan light lines"], ["Position", "Listening spot, facing the front wall"]] },
+    tiles: [["Type", "Lounge chair"], ["Finish", "Black shell with light lines"], ["Position", "Listening spot, facing the front wall"]] },
   avFL: { name: "Bass traps", model: "AVAA C20", maker: "PSI Audio", w: 424, d: 300, h: 509, kg: "13 kg", src: "PSI Audio AVAA C20 technical data sheet", kind: "avaa",
     tiles: [["Type", "Active bass trap"], ["Finish", "Arctic white"], ["Position", "Front left corner"]] },
   avFR: { name: "Bass traps", model: "AVAA C20", maker: "PSI Audio", w: 424, d: 300, h: 509, kg: "13 kg", src: "PSI Audio AVAA C20 technical data sheet", kind: "avaa",
@@ -318,7 +740,7 @@ const SPECS = {
   helix: [["Turntable", "dohmannaudio.com, Helix Two Mk3 Vacuum", [["Speeds", "33 and 45 rpm; 78 on request"], ["Speed control", "Calibrated more than 130,000 times a second"], ["Drive", "Two belts, Swiss high-torque motor, decoupled"], ["Armboard", "One, for arms to 11.5 in and some 12 in"], ["Mains", "100 to 250 V AC, adaptive supply"]]],
     ["Tonearm: Supatrac Nighthawk", "supatrac.com", [["Bearing", "Sideways uni-pivot, patented"], ["Length", "12 in"], ["Mass", "Medium-mass arm; mass adaptor supplied"], ["Pillar", "1 in, with an 8 mm pivot bolt"]]],
     ["Cartridge: Lyra Atlas Lambda SL", "lyraanalog.com", [["Type", "Low-impedance moving coil, medium weight and compliance"], ["Stylus", "Line-contact nude diamond, 3 × 70 μm"], ["Cantilever", "Diamond-coated solid boron rod"], ["Coils", "1.52 Ω, 1.9 μH"], ["Frequency range", "10 Hz to 50 kHz"], ["Channel separation", "35 dB or better at 1 kHz"], ["Tracking force", "1.65 to 1.75 g"], ["Body", "Titanium, 11.6 g"]]]],
-  p10: [[null, "P10 user manual, pp. 15, 23 and 42 to 43", [["Inputs", "2 MC current-sensing, 2 MM/MC voltage-sensing"], ["Gain, current inputs", "+62 to +83 dB balanced, in 3 dB steps"], ["Input noise", "Below −144 dBu"], ["EQ accuracy", "±0.1 dB"], ["EQ curve", "RIAA. The optional board with seven more curves is not fitted"], ["Subsonic filter", "7 Hz, second order"]]]],
+  p10: [[null, "P10 user manual, pp. 15, 23 and 42 to 43", [["Inputs", "2 MC current-sensing, 2 MM/MC voltage-sensing"], ["Gain, current inputs", "+62 to +83 dB balanced, in 3 dB steps"], ["Input noise", "Below −144 dBu"], ["EQ accuracy", "±0.1 dB"], ["EQ curves", "RIAA only"], ["Subsonic filter", "7 Hz, second order"]]]],
   d15: [[null, "D1.5 user manual, pp. 32 to 33", [["Discs", "CD, MQA-CD, SACD"], ["Dynamic range", "120 dB (SACD), 96 dB (CD)"], ["Signal to noise", "121 dB"], ["Distortion (THD+N)", "Less than 0.0015 % (SACD)"], ["Clock input", "Word clock, master clock or a 10 MHz reference"]]]],
   c12: [[null, "C1.2 user manual, pp. 39 to 40", [["PCM", "Up to 32 bit, 768 kHz"], ["DSD", "Up to DSD512 over the network"], ["Frequency response", "DC to 120 kHz"], ["Signal to noise", "Better than 110 dB"], ["Distortion (THD+N)", "Less than 0.004 %"]]]],
   t1: [[null, "ch-precision.com, T1 specifications", [["Outputs", "6 BNC, 75 Ω"], ["Frequency", "10 MHz, within 20 parts per billion"], ["Waveform", "Sine or square"], ["Phase noise", "Below −105 dBc/Hz at 1 Hz; below −165 dBc/Hz at 10 kHz and above"]]]],
@@ -1794,10 +2216,10 @@ function prism(o) {
     // the face hangs from the edge's first point and turns about the width axis; its outward direction is (-dy, dz)
     const th = (Math.atan2(dz, -dy) * 180) / Math.PI, up = dz / L, fr = -dy / L, c = col(lit + 9 * Math.max(0, up) + 4 * Math.max(0, fr) - 3 * Math.max(0, -up)), e = (lw / W) * 100;
     // o.spine: a light line down the middle of every face; o.ribs: dim seams across the face, that many mm apart
-    const more = (o.spine ? `linear-gradient(90deg, rgba(127,233,255,0) 48.2%, rgba(127,233,255,.25) 49.2%, ${o.spine} 49.7%, ${o.spine} 50.3%, rgba(127,233,255,.25) 50.8%, rgba(127,233,255,0) 51.8%), ` : "") +
-      (o.ribs ? `repeating-linear-gradient(180deg, rgba(127,233,255,0) 0, rgba(127,233,255,0) ${((o.ribs - 5) * S).toFixed(2)}px, rgba(127,233,255,.42) ${((o.ribs - 3) * S).toFixed(2)}px, rgba(127,233,255,.42) ${((o.ribs - 2) * S).toFixed(2)}px, rgba(127,233,255,0) ${(o.ribs * S).toFixed(2)}px), ` : "") +
+    const more = (o.spine ? `linear-gradient(90deg, rgba(${CHAIR_RGB},0) 48.2%, rgba(${CHAIR_RGB},.25) 49.2%, ${o.spine} 49.7%, ${o.spine} 50.3%, rgba(${CHAIR_RGB},.25) 50.8%, rgba(${CHAIR_RGB},0) 51.8%), ` : "") +
+      (o.ribs ? `repeating-linear-gradient(180deg, rgba(${CHAIR_RGB},0) 0, rgba(${CHAIR_RGB},0) ${((o.ribs - 5) * S).toFixed(2)}px, rgba(${CHAIR_RGB},.42) ${((o.ribs - 3) * S).toFixed(2)}px, rgba(${CHAIR_RGB},.42) ${((o.ribs - 2) * S).toFixed(2)}px, rgba(${CHAIR_RGB},0) ${(o.ribs * S).toFixed(2)}px), ` : "") +
       `linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,0) 40%, rgba(0,0,0,.18)), `;
-    const bg = more + (E ? `linear-gradient(90deg, ${E} 0, ${E} ${e.toFixed(2)}%, rgba(127,233,255,.18) ${(e * 1.2).toFixed(2)}%, rgba(127,233,255,0) ${(e * 4).toFixed(2)}%, rgba(127,233,255,0) ${(100 - e * 4).toFixed(2)}%, rgba(127,233,255,.18) ${(100 - e * 1.2).toFixed(2)}%, ${E} ${(100 - e).toFixed(2)}%, ${E} 100%), ${c}` : c);
+    const bg = more + (E ? `linear-gradient(90deg, ${E} 0, ${E} ${e.toFixed(2)}%, rgba(${CHAIR_RGB},.18) ${(e * 1.2).toFixed(2)}%, rgba(${CHAIR_RGB},0) ${(e * 4).toFixed(2)}%, rgba(${CHAIR_RGB},0) ${(100 - e * 4).toFixed(2)}%, rgba(${CHAIR_RGB},.18) ${(100 - e * 1.2).toFixed(2)}%, ${E} ${(100 - e).toFixed(2)}%, ${E} 100%), ${c}` : c);
     f += `<div class="f" style="left:0;top:0;width:${W * S}px;height:${L * S}px;transform-origin:0 0;transform:translate3d(${(x - W / 2) * S}px,${-y * S}px,${z * S}px) rotateX(${th.toFixed(3)}deg);background:${bg}"></div>`;
   });
   return f;
@@ -1806,8 +2228,8 @@ function prism(o) {
 // front lip in one piece), dark pads set into it, two blade arms, and a wedge foot on a round plate with a light ring.
 // Front is +z; the stand turns it to face the front wall.
 function chair(x, key) {
-  const zo = 72, sh = (P) => P.map(([z, y]) => [z + zo, y]), cy = "#7fe9ff";
-  let f = `<div class="f" style="left:${(x - 560) * S}px;top:${-560 * S}px;width:${1120 * S}px;height:${1120 * S}px;border-radius:50%;background:radial-gradient(circle, rgba(127,233,255,.12) 0, rgba(127,233,255,.12) 55%, rgba(127,233,255,.3) 64%, rgba(127,233,255,0) 72%);transform:translateY(${-2 * S}px) translateZ(${(zo - 60) * S}px) rotateX(90deg)"></div>`;
+  const zo = 72, sh = (P) => P.map(([z, y]) => [z + zo, y]), cy = `rgb(${CHAIR_RGB})`;
+  let f = `<div class="f" style="left:${(x - 560) * S}px;top:${-560 * S}px;width:${1120 * S}px;height:${1120 * S}px;border-radius:50%;background:radial-gradient(circle, rgba(${CHAIR_RGB},.12) 0, rgba(${CHAIR_RGB},.12) 55%, rgba(${CHAIR_RGB},.3) 64%, rgba(${CHAIR_RGB},0) 72%);transform:translateY(${-2 * S}px) translateZ(${(zo - 60) * S}px) rotateX(90deg)"></div>`;
   f += cyl({ x, z: zo - 60, y: 3, h: 42, r: 350, n: 28, dark: true, topColor: `radial-gradient(circle, #0c1016 0 70%, ${cy} 73%, #eafcff 76% 80%, ${cy} 83%, #0c1016 87%)` });
   f += prism({ x, w: 280, tone: [210, 22, 7], P: sh([[-200, 300], [200, 335], [110, 45], [-250, 45]]) });
   f += prism({ x, w: 700, tone: [210, 24, 8], edge: cy, lw: 6, spine: cy, P: sh([[-455, 1050], [-235, 410], [300, 440], [390, 380], [400, 330], [290, 360], [-250, 300], [-330, 330], [-545, 1058]]) });
@@ -2388,7 +2810,7 @@ function tracesHTML() {
     return `<div class="obj" style="left:0;top:0;width:0;height:0;transform:translate3d(${e[0] * S}px,${-e[1] * S}px,${(e[2] - ROOM.cz) * S}px) rotateY(${(Math.atan2(n[0], n[2]) * 180) / Math.PI}deg)"><div class="f" style="left:${-R * S}px;top:${-R * S}px;width:${2 * R * S}px;height:${2 * R * S}px;border-radius:50%;background:radial-gradient(circle, ${K.core} 0 20%, ${K.color} 32%, ${rgba(0.4)} 50%, ${rgba(0)} 70%)"></div></div>`; };
   // the mains: a lightning bolt that turns to face the camera and pulses
   const R = Math.max(11, 120 * S), bolt = (key, dy) => { const q = port(key).p;
-    return `<div class="obj" style="left:0;top:0;width:0;height:0;transform:translate3d(${q[0] * S}px,${-(q[1] + dy) * S}px,${(q[2] - ROOM.cz) * S}px)"><div class="f bolt" data-lift="0" data-m="${key}" style="left:${-R}px;top:${-R}px;width:${2 * R}px;height:${2 * R}px"><svg viewBox="0 0 100 100"><circle class="bh" cx="50" cy="50" r="48" fill="url(#bg${key})"/><defs><radialGradient id="bg${key}"><stop offset="0" stop-color="#ffd24a" stop-opacity=".55"/><stop offset=".6" stop-color="#ff9a2e" stop-opacity=".18"/><stop offset="1" stop-color="#ff9a2e" stop-opacity="0"/></radialGradient></defs><path class="zap" d="M57 8 L24 55 H45 L39 92 L77 41 H54 Z" fill="#ffe27a" stroke="#fff8d8" stroke-width="2" stroke-linejoin="round"/></svg></div></div>`; };
+    return `<div class="obj" style="left:0;top:0;width:0;height:0;transform:translate3d(${q[0] * S}px,${-(q[1] + dy) * S}px,${(q[2] - ROOM.cz) * S}px)"><div class="f bolt" data-lift="0" data-m="${key}" style="left:${-R}px;top:${-R}px;width:${2 * R}px;height:${2 * R}px"><svg viewBox="0 0 100 100"><circle class="bh" cx="50" cy="50" r="48" fill="url(#bg${key})"/><defs><radialGradient id="bg${key}"><stop offset="0" stop-color="#ffd24a" stop-opacity=".55"/><stop offset=".6" stop-color="${LINK_KIND.power.color}" stop-opacity=".18"/><stop offset="1" stop-color="${LINK_KIND.power.color}" stop-opacity="0"/></radialGradient></defs><path class="zap" d="M57 8 L24 55 H45 L39 92 L77 41 H54 Z" fill="#ffe27a" stroke="#fff8d8" stroke-width="2" stroke-linejoin="round"/></svg></div></div>`; };
   return `<div class="obj cables" style="left:0;top:0;width:0;height:0">${bolt("mainsF", 0)}${bolt("mainsE", 0)}` + CABLES.map((c, i) => {
     const t = TRACES[c.id], K = LINK_KIND[c.kind || "power"], rgba = (a) => `rgba(${K.rgb},${a})`, beam = beamOf(K, rgba);
     const A = port(...c.from), B = t.via || t.parts ? port(...c.to) : port("everest", 101.5, t.outY), yF = 2 + i * 0.3;
@@ -2654,17 +3076,20 @@ function linkTiles(keys) {
   const nm = (k) => (k.startsWith("mains") ? "the wall" : `${UNITS[k].maker} ${UNITS[k].model}${UNITS[k].of ? " supply" : ""}`), out = [], inSet = (k) => keys.includes(k);
   Object.entries(LINK_KIND).forEach(([kind, K]) => {
     const mine = CABLES.filter((c) => (c.kind || "power") === kind && !c.twin && inSet(c.from[0]) !== inSet(c.to[0]));
-    mine.filter((c) => inSet(c.from[0])).forEach((c) => out.push([K.inName, `${c.name ? `${c.name}, from` : "From"} ${nm(c.to[0])}${c.port ? `, ${c.port}` : ""}${c.input ? `, into ${c.input}` : ""}`, K.color]));
+    mine.filter((c) => inSet(c.from[0])).forEach((c) => out.push([K.inName, `${c.name ? `${c.name}, from` : "From"} ${nm(c.to[0])}${c.port ? `, ${c.port}` : ""}${c.input ? `, into ${c.input}` : ""}`, K.ink]));
     const feeds = mine.filter((c) => inSet(c.to[0]));
-    if (feeds.length) out.push([K.outName, feeds.map((c) => (c.port ? `${c.port[0].toUpperCase()}${c.port.slice(1)} to ` : "") + nm(c.from[0]) + (c.input ? ` ${c.input}` : "") + (c.name ? ` (${c.name})` : "")).join(", "), K.color]);
+    if (feeds.length) out.push([K.outName, feeds.map((c) => (c.port ? `${c.port[0].toUpperCase()}${c.port.slice(1)} to ` : "") + nm(c.from[0]) + (c.input ? ` ${c.input}` : "") + (c.name ? ` (${c.name})` : "")).join(", "), K.ink]);
   });
   return out.filter((r, i, a) => a.findIndex((q) => q[0] === r[0] && q[1] === r[1]) === i);
 }
 // the component list, grouped by place in the signal chain; a button selects its component (no stepping: The owner did
 // not want a guided, stepped tour)
+const STOP_ROLE = { p10: "Phono stage", d15: "CD/SACD player", ty1: "Power conditioner (pair)" };
+const stopName = (k) => { if (k.startsWith("rack:")) { const R = RACKS[k.slice(5)]; return `${R.title} <small>${R.label}</small>`; }
+  const u = UNITS[k]; return `${u.maker === "CH" ? "CH Precision" : u.maker} ${u.model} <small>${STOP_ROLE[k] || u.name}</small>`; };
 function tourPanel() {
   const i = state.rack ? STOPS.indexOf("rack:" + state.rack) : state.sel ? stopOf(state.sel) : -1;
-  document.getElementById("tour").innerHTML = `<div class="stops">${TOUR.map(([g, list]) => `<div class="g"><span>${g}</span><div>${list.map(([k, label]) => `<button class="stop" data-stop="${k}" aria-pressed="${STOPS[i] === k}">${label}</button>`).join("")}</div></div>`).join("")}</div>`;
+  document.getElementById("tour").innerHTML = `<div class="stops">${TOUR.map(([g, list]) => `<div class="g"><span>${g}</span><div>${list.map(([k, label]) => `<button class="stop" data-stop="${k}" aria-pressed="${STOPS[i] === k}">${stopName(k)}</button>`).join("")}</div></div>`).join("")}</div>`;
 }
 // everything back to the opening state: no selection, no close-up, no zoom or pan, the Isometric view (the Reset
 // button and a tap on the chair)
@@ -2727,7 +3152,7 @@ function detail() {
   // list of where the cases stand)
   const supName = sup === "vac" ? "Vacuum and supply case" : sup === "x1" ? "X1 power supply" : "Power supply", dims = (q) => `${q.w} × ${q.d} × ${q.h} mm (W × D × H)`;
   const size = [["Dimensions", dims(u)], ...(sup ? [[supName, dims(UNITS[sup])]] : []), ["Weight", u.kg + (pair ? " each" : "")]];
-  const figs = (cap, src, rows) => `<dl class="figs">${cap ? `<div class="cap">${cap}</div>` : ""}${rows.map(([n, v]) => `<dt>${n}</dt><dd>${v}</dd>`).join("")}${src ? `<div class="src">Source: ${src}</div>` : ""}</dl>`;
+  const figs = (cap, src, rows) => `<dl class="figs">${cap ? `<div class="cap">${cap}</div>` : ""}${rows.map(([n, v]) => `<dt>${n}</dt><dd>${v}</dd>`).join("")}</dl>`;
   h += `<div class="sub">Manufacturer's figures</div>` + (SPECS[key] || [[null, null, []]]).map(([cap, src, rows], i) => figs(cap, src, i ? rows : [...size, ...rows])).join("");
   // isolation base and feet: one row a case, or one row when the cases share a base or have none
   if (key in BASE) { const b = (k) => (BASE[k] ? `HRS ${BASE[k][0]} with ${BASE[k][1]} feet` : "");
@@ -2838,10 +3263,10 @@ function openLink(id, x, y) {
   const nm = (k) => (k.startsWith("mains") ? "The wall supply" : `${UNITS[k].maker === "CH" ? "CH Precision" : UNITS[k].maker} ${UNITS[k].model}${UNITS[k].of ? " power supply" : ""}`);
   const side = (t) => (pair && t ? t.replace(/,? ?\b(left|right)\b/gi, "").trim() : t), up = (t) => (t ? t[0].toUpperCase() + t.slice(1) : "");
   const p = document.createElement("div"); p.id = "linkpop"; p.className = "linkpop frame"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Connection");
-  p.innerHTML = `<button class="x" id="linkx" aria-label="Close">×</button><div class="k"><span class="lk" style="--c:${K.color}"></span>${K.label}${pair ? " · left and right" : ""}</div>
+  p.innerHTML = `<div class="hd"><span class="t">Cable</span><span class="i"><span class="lk"></span>${K.label}${pair ? " · left and right" : ""}</span></div><button class="x" id="linkx" aria-label="Close">×</button>
     <div class="cab">${c.name ? up(c.name) : "Cable not named"}</div>
     <dl><dt>From</dt><dd>${nm(c.to[0])}${side(c.port) && c.port !== "mains" ? `<br><span class="hint">${up(side(c.port))}</span>` : ""}</dd><dt>To</dt><dd>${nm(c.from[0])}${side(c.input) ? `<br><span class="hint">${up(side(c.input))}</span>` : ""}</dd></dl>`;
-  stageEl.appendChild(p);
+  p.style.setProperty("--c", K.ink); stageEl.appendChild(p);
   const r = stageEl.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
   p.style.left = Math.max(8, Math.min(r.width - w - 8, x - r.left + 14)) + "px";
   p.style.top = Math.max(44, Math.min(r.height - h - 8, y - r.top + 14)) + "px";
@@ -2949,6 +3374,49 @@ let rt, lastW = innerWidth; addEventListener("resize", () => { clearTimeout(rt);
   // a width change refits the stage height from the CSS default; a height-only change (phone toolbars) keeps it
   if (innerWidth !== lastW) { lastW = innerWidth; stageEl.style.height = ""; for (const k in STAGE_H) delete STAGE_H[k]; FIT_OK.clear(); }
   build(state.zoom ? zoomMul() : 1); }, 150); });
+// ===================== looks =====================
+// A look is a data-look value on the root (the colours are in the stylesheet) plus what the scene needs in script: the
+// chair's light colour, the connection colours that move away from the page colours, and on a light page a darker ink
+// for those colours in the legend, the card and the pop-up. Chosen by ?look=name, #name, the stored choice, then Business.
+const LOOKS = {
+  "business": { name: "Business", fill: 1, chair: "253,184,19", kind: { power: "#ff5533", ground: "#d96bff", audio: "#a48cff", vacuum: "#7fe3ff" } },
+  "business-light": { name: "Business light", fill: 1, light: 1, chair: "253,184,19", kind: { power: "#ff5533", ground: "#d96bff", audio: "#a48cff", vacuum: "#7fe3ff" },
+    ink: { power: "#d63a1a", clock: "#1f74d1", dc: "#0c9a70", chlink: "#6b6b67", audio: "#6a4fd8", phono: "#cf2a9e", speaker: "#5f8a00", vacuum: "#1a9fc4", ground: "#a534d6" } },
+  "backdraft": { name: "Backdraft", fill: 1, chair: "111,155,255", kind: { power: "#ffe14a", clock: "#35d4ff", dc: "#3dff9e", audio: "#a48cff", ground: "#d96bff" } },
+  "afterburn": { name: "Afterburn", fill: 1, chair: "111,155,255", kind: { power: "#ffe14a", clock: "#35d4ff", dc: "#3dff9e", audio: "#a48cff", ground: "#d96bff" } },
+  "livery": { name: "Livery", fill: 1, chair: "240,128,64", kind: { power: "#ffd23c", clock: "#35d4ff", dc: "#3dff9e" } },
+  "ember": { name: "Ember", fill: 1, chair: "255,154,46" },
+  "neon": { name: "Neon spectrum", chair: "185,140,255" },
+  "overdrive": { name: "Overdrive", fill: 1, chair: "255,106,213" },
+  "synthwave": { name: "Synthwave", fill: 1, chair: "255,154,46" },
+  "chroma": { name: "Chroma", chair: "61,255,196" },
+  "acid": { name: "Acid", fill: 1, chair: "182,242,60" },
+};
+const KIND0 = Object.fromEntries(Object.entries(LINK_KIND).map(([k, v]) => [k, { rgb: v.rgb, color: v.color }]));
+const LEGEND = ["power", "clock", "dc", "chlink", "audio", "phono", "speaker", "vacuum", "ground"];
+let CHAIR_RGB = "127,233,255", LOOK = "business";
+const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(",");
+function setLook(k) {
+  if (!LOOKS[k]) k = "business";
+  const L = LOOKS[k], root = document.documentElement; LOOK = k;
+  root.dataset.look = k; root.toggleAttribute("data-fill", !!L.fill);
+  const m = document.querySelector('meta[name="color-scheme"]'); if (m) m.content = L.light ? "light" : "dark";
+  for (const n in KIND0) { const c = (L.kind && L.kind[n]) || KIND0[n].color; Object.assign(LINK_KIND[n], { color: c, rgb: c === KIND0[n].color ? KIND0[n].rgb : hexRgb(c), ink: (L.ink && L.ink[n]) || c }); }
+  CHAIR_RGB = L.chair;
+  document.getElementById("legend").innerHTML = `<span class="lh">Lines<b>Tap one for its cable</b></span>` + LEGEND.map((n) => `<span class="k"><span class="lk" style="--c:${LINK_KIND[n].ink}"></span>${LINK_KIND[n].label}</span>`).join("");
+  const s = document.getElementById("looksel"); if (s) s.value = k;
+}
+const lookFromUrl = () => { try { const q = new URLSearchParams(location.search).get("look"); if (q && LOOKS[q]) return q; } catch (e) {} const h = location.hash.slice(1); return LOOKS[h] ? h : null; };
+{ let k = lookFromUrl(); if (!k) try { k = localStorage.getItem("chrack-look"); } catch (e) {}
+  let f = "b"; try { const q = new URLSearchParams(location.search).get("frame"); if (q === "line") f = "a"; } catch (e) {}
+  document.documentElement.dataset.chrome = f;
+  const s = document.getElementById("looksel"); s.innerHTML = Object.entries(LOOKS).map(([key, L]) => `<option value="${key}">${L.name}</option>`).join("");
+  setLook(k);
+  // a new look redraws the scene at the current zoom and keeps the selection
+  const change = (key, keep) => { setLook(key); closeLink(false); build(state.zoom ? zoomMul() : 1); detail(); if (keep) { try { localStorage.setItem("chrack-look", LOOK); } catch (e) {} try { history.replaceState(null, "", "#" + LOOK); } catch (e) {} } };
+  s.addEventListener("change", () => change(s.value, true));
+  addEventListener("hashchange", () => { const h = location.hash.slice(1); if (LOOKS[h] && h !== LOOK) change(h, false); }); }
+
 build(); detail();
 </script>
 </body></html>
