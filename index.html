@@ -2272,26 +2272,7 @@ function chair2(x, key, ott) {
   [-1, 1].forEach((sx) => (f += prism({ x: x + sx * 362, w: 64, tone: dark, edge: rim, lw: 4, P: sh([[-305, 524], [130, 552], [232, 498], [196, 462], [-292, 468]]) })));
   if (ott) f += base(835, 4, 250, 45)
     + shell(600, [[1045, 394], [1008, 368], [835, 352], [660, 362], [625, 388]], 5) + pad(540, [[1008, 378], [835, 362], [665, 372]], 104, 120);
-  f += ghost(x, zo, { hip: [-95, 545], sh: [-311, 972], head: [-352, 1138], elbow: [-150, 645], hand: [140, 612], heel: ott ? [800, 520] : [400, 80] }, ott);
   return `<div class="obj unit" data-id="${key}" style="left:0;top:0;width:0;height:0;transform:translateZ(0px)">${f}</div>`;
-}
-// A ghost of a listener in the chair: a seated figure made of 13 upright slices side by side, each one the figure's
-// side view at that distance from the middle, drawn faint in a pale tint of the chair colour. Where the slices overlap
-// in the view the figure gets denser, so it reads as a body and stays mostly see-through.
-// J: the joints in the side view, [z, y] in mm: hip, shoulder, head, elbow, hand, and where the heel rests. up: feet on an ottoman.
-function ghost(x, zo, J, up) {
-  const tint = CHAIR_RGB.split(",").map((v) => Math.round(+v + (255 - v) * 0.7)).join(","), add = (p, q, k) => [p[0] + q[0] * k, p[1] + q[1] * k];
-  // the knee: thigh and shin are 430 mm each; a heel that is too far away is pulled in
-  const dz = J.heel[0] - J.hip[0], dy = J.heel[1] - J.hip[1], d0 = Math.hypot(dz, dy), d = Math.min(d0, 840), u = [dz / d0, dy / d0], heel = add(J.hip, u, d);
-  const nu = u[0] > 0 ? [-u[1], u[0]] : [u[1], -u[0]], knee = add(add(J.hip, u, d / 2), nu, Math.sqrt(Math.max(0, 430 * 430 - (d * d) / 4))), toe = up ? add(heel, [40, 150], 1) : add(heel, [160, -25], 1);
-  const all = [J.hip, J.sh, J.head, J.elbow, J.hand, heel, knee, toe], z0 = Math.min(...all.map((q) => q[0])) - 130, z1 = Math.max(...all.map((q) => q[0])) + 130, y0 = Math.max(0, Math.min(...all.map((q) => q[1])) - 130), y1 = Math.max(...all.map((q) => q[1])) + 130;
-  const P = (q) => `${(q[0] - z0).toFixed(0)},${(y1 - q[1]).toFixed(0)}`, bone = (p, q, r) => (r > 4 ? `<polyline points="${P(p)} ${P(q)}" stroke-width="${(2 * r).toFixed(0)}"/>` : ""), round = (R, dx) => (Math.abs(dx) < R ? Math.sqrt(R * R - dx * dx) : 0);
-  let f = "";
-  for (let i = -6; i <= 6; i++) { const sx = i * 45, a = Math.abs(sx), neck = add(J.sh, [J.head[0] - J.sh[0], J.head[1] - J.sh[1]], 0.45);
-    const g = bone(J.hip, J.sh, 105 * Math.sqrt(Math.max(0, 1 - (a / 205) ** 2))) + bone(J.sh, neck, round(50, a)) + (round(98, a) > 4 ? `<circle cx="${P(J.head).split(",")[0]}" cy="${P(J.head).split(",")[1]}" r="${round(98, a).toFixed(0)}" stroke="none"/>` : "")
-      + bone(J.hip, knee, round(80, a - 100)) + bone(knee, heel, round(60, a - 100)) + bone(heel, toe, round(46, a - 100)) + bone(add(J.sh, [0, -50], 1), J.elbow, round(50, a - 250)) + bone(J.elbow, J.hand, round(42, a - 250));
-    f += `<div class="f tr" style="width:${(z1 - z0) * S}px;height:${(y1 - y0) * S}px;transform-origin:0 0;transform:translate3d(${(x + sx) * S}px,${-y1 * S}px,${(z0 + zo) * S}px) rotateY(-90deg)"><svg viewBox="0 0 ${z1 - z0} ${y1 - y0}" preserveAspectRatio="none"><g opacity=".17" fill="rgb(${tint})" stroke="rgb(${tint})" stroke-linecap="round" stroke-linejoin="round">${g}</g></svg></div>`; }
-  return f;
 }
 // One flat four-corner face anywhere in space. a, b, c, d: the corners in order, [x, y, z] in mm with y up. The face is
 // drawn as an SVG shape in its own plane, so it can be any quadrilateral. The tr class keeps it drawn from both sides. o.c0, o.c1: the
@@ -2357,7 +2338,6 @@ function chair3(x, key, ott) {
   let f = disc(zo - 40, 560, 2, `radial-gradient(circle, rgba(${CHAIR_RGB},.12) 0, rgba(${CHAIR_RGB},.12) 55%, rgba(${CHAIR_RGB},.3) 64%, rgba(${CHAIR_RGB},0) 72%)`) + stand(-40, 300, 338);
   f += leaf([[378, 312, 380], [332, 372, 560], [200, 382, 660], [0, 346, 710], [-170, 312, 710], [-272, 332, 700], [-338, 422, 690], [-388, 560, 660], [-432, 700, 600], [-476, 830, 500], [-516, 930, 350], [-548, 992, 170]], 18, [2, 16], [4, 12, 175]);
   if (ott) f += stand(820, 190, 372) + leaf([[1052, 318, 300], [1000, 366, 470], [880, 386, 560], [760, 386, 560], [640, 366, 470], [588, 318, 300]], 7, [1, 6], null);
-  f += ghost(x, zo, { hip: [-110, 500], sh: [-264, 955], head: [-302, 1122], elbow: [-170, 620], hand: [120, 565], heel: ott ? [790, 512] : [380, 80] }, ott);
   return `<div class="obj unit" data-id="${key}" style="left:0;top:0;width:0;height:0;transform:translateZ(0px)">${f}</div>`;
 }
 function chair(x, key) {
@@ -2377,7 +2357,6 @@ function chair(x, key) {
     f += prism({ x, w: 190, tone: [210, 22, 7], P: sh([[720, 322], [900, 322], [865, 40], [755, 40]]) });
     f += prism({ x, w: 620, tone: [210, 24, 8], edge: cy, lw: 6, spine: cy, P: sh([[598, 392], [640, 316], [980, 316], [1022, 392], [1000, 400], [966, 346], [654, 346], [620, 400]]) });
     f += prism({ x, w: 530, tone: [212, 14, 14], ribs: 95, P: sh([[652, 348], [968, 348], [976, 424], [644, 424]]) }); }
-  f += ghost(x, zo, { hip: [-70, 590], sh: [-245, 1037], head: [-292, 1205], elbow: [-150, 695], hand: [150, 662], heel: ott ? [770, 488] : [415, 80] }, ott);
   return `<div class="obj unit" data-id="${key}" style="left:0;top:0;width:0;height:0;transform:translateZ(0px)">${f}</div>`;
 }
 function unitBox(key, u, x, y) {
