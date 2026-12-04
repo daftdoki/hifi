@@ -1850,7 +1850,7 @@ function cyl(o) {
   let f = "";
   for (let i = 0; i < n; i++) {
     const a = (i * 360) / n, step = 360 / n;
-    const shade = (ang) => { const l = 0.55 + 0.45 * Math.cos(((ang + 35) * Math.PI) / 180); return o.dark ? `hsl(220 3% ${8 + 14 * l}%)` : o.tone ? `hsl(220 4% ${o.tone[0] + o.tone[1] * l}%)` : `hsl(220 4% ${38 + 36 * l}%)`; };
+    const shade = (ang) => { const l = 0.55 + 0.45 * Math.cos(((ang + 35) * Math.PI) / 180); return o.dark ? `hsl(220 3% ${8 + 14 * l}%)` : o.tone ? `hsl(${o.hs || "220 4%"} ${o.tone[0] + o.tone[1] * l}%)` : `hsl(220 4% ${38 + 36 * l}%)`; };
     const c = shade(a), grad = `linear-gradient(90deg, ${shade(a - step / 2)}, ${shade(a + step / 2)})`;
     let bg = o.band ? `linear-gradient(0deg, #1b1c1e 0 ${o.band * 100}%, transparent ${o.band * 100}%), ${grad}` : grad;
     if (o.spec && Math.abs(((a - 345 + 540) % 360) - 180) < 12) bg = `hsl(220 6% 94%)`;
@@ -2199,11 +2199,12 @@ function chZ(key) {
 // A solid with one outline pushed through its width. P: the closed outline in the side view, [z, y] in mm with z toward
 // the front. Two side faces carry the outline as an SVG shape; each straight edge gets one flat face across the width.
 // o.edge: the colour of a light line along both rims. o.tone: [hue, saturation, lightness] of the surface.
+// o.seam: ["r,g,b", alpha] for the o.ribs seams. o.stripe: [colour, share of the width] for a filled band down the middle.
 function prism(o) {
   let P = o.P, a = 0; P.forEach(([z, y], i) => { const [z2, y2] = P[(i + 1) % P.length]; a += z * y2 - z2 * y; });
   if (a > 0) P = [...P].reverse(); // clockwise seen from the right, so every rim face points outward
   const zs = P.map((q) => q[0]), ys = P.map((q) => q[1]), z0 = Math.min(...zs), z1 = Math.max(...zs), y0 = Math.min(...ys), y1 = Math.max(...ys), D = z1 - z0, H = y1 - y0;
-  const W = o.w, x = o.x || 0, E = o.edge, lw = o.lw || 5, [hue, sat, lit] = o.tone, col = (l) => `hsl(${hue} ${sat}% ${l.toFixed(1)}%)`;
+  const W = o.w, x = o.x || 0, E = o.edge, lw = o.lw || 5, sm = o.seam || [CHAIR_RGB, .42], [hue, sat, lit] = o.tone, col = (l) => `hsl(${hue} ${sat}% ${l.toFixed(1)}%)`;
   const side = (sx) => { const pts = P.map(([z, y]) => `${(sx > 0 ? z1 - z : z - z0).toFixed(1)},${(y1 - y).toFixed(1)}`).join(" ");
     const t = sx > 0 ? `translate3d(${(x + W / 2) * S}px,${-y1 * S}px,${z1 * S}px) rotateY(90deg)` : `translate3d(${(x - W / 2) * S}px,${-y1 * S}px,${z0 * S}px) rotateY(-90deg)`;
     const line = E ? `<polygon points="${pts}" fill="none" stroke="${E}" stroke-opacity=".3" stroke-width="${lw * 3.2}" stroke-linejoin="round"/><polygon points="${pts}" fill="none" stroke="${E}" stroke-width="${lw}" stroke-linejoin="round"/><polygon points="${pts}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="${lw * 0.3}" stroke-linejoin="round"/>` : "";
@@ -2215,7 +2216,8 @@ function prism(o) {
     const th = (Math.atan2(dz, -dy) * 180) / Math.PI, up = dz / L, fr = -dy / L, c = col(lit + 9 * Math.max(0, up) + 4 * Math.max(0, fr) - 3 * Math.max(0, -up)), e = (lw / W) * 100;
     // o.spine: a light line down the middle of every face; o.ribs: dim seams across the face, that many mm apart
     const more = (o.spine ? `linear-gradient(90deg, rgba(${CHAIR_RGB},0) 48.2%, rgba(${CHAIR_RGB},.25) 49.2%, ${o.spine} 49.7%, ${o.spine} 50.3%, rgba(${CHAIR_RGB},.25) 50.8%, rgba(${CHAIR_RGB},0) 51.8%), ` : "") +
-      (o.ribs ? `repeating-linear-gradient(180deg, rgba(${CHAIR_RGB},0) 0, rgba(${CHAIR_RGB},0) ${((o.ribs - 5) * S).toFixed(2)}px, rgba(${CHAIR_RGB},.42) ${((o.ribs - 3) * S).toFixed(2)}px, rgba(${CHAIR_RGB},.42) ${((o.ribs - 2) * S).toFixed(2)}px, rgba(${CHAIR_RGB},0) ${(o.ribs * S).toFixed(2)}px), ` : "") +
+      (o.ribs ? `repeating-linear-gradient(180deg, rgba(${sm[0]},0) 0, rgba(${sm[0]},0) ${((o.ribs - 5) * S).toFixed(2)}px, rgba(${sm[0]},${sm[1]}) ${((o.ribs - 3) * S).toFixed(2)}px, rgba(${sm[0]},${sm[1]}) ${((o.ribs - 2) * S).toFixed(2)}px, rgba(${sm[0]},0) ${(o.ribs * S).toFixed(2)}px), ` : "") +
+      (o.stripe ? `linear-gradient(90deg, transparent ${50 - o.stripe[1] * 50}%, ${o.stripe[0]} ${50 - o.stripe[1] * 50}%, ${o.stripe[0]} ${50 + o.stripe[1] * 50}%, transparent ${50 + o.stripe[1] * 50}%), ` : "") +
       `linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,0) 40%, rgba(0,0,0,.18)), `;
     const bg = more + (E ? `linear-gradient(90deg, ${E} 0, ${E} ${e.toFixed(2)}%, rgba(${CHAIR_RGB},.18) ${(e * 1.2).toFixed(2)}%, rgba(${CHAIR_RGB},0) ${(e * 4).toFixed(2)}%, rgba(${CHAIR_RGB},0) ${(100 - e * 4).toFixed(2)}%, rgba(${CHAIR_RGB},.18) ${(100 - e * 1.2).toFixed(2)}%, ${E} ${(100 - e).toFixed(2)}%, ${E} 100%), ${c}` : c);
     f += `<div class="f" style="left:0;top:0;width:${W * S}px;height:${L * S}px;transform-origin:0 0;transform:translate3d(${(x - W / 2) * S}px,${-y * S}px,${z * S}px) rotateX(${th.toFixed(3)}deg);background:${bg}"></div>`;
@@ -2227,37 +2229,42 @@ function prism(o) {
 // Front is +z; the stand turns it to face the front wall.
 // Three chairs, all invented and none a real product. "light" is the first one. "shell" and "ottoman" take their form from
 // the mid-century moulded-shell lounge: three separate shells (seat, back, head), a thick pad on each, pad arms and a
-// five-star swivel base. The shells carry the look's light lines on their edges, so every look can colour them.
+// five-star swivel base. The shells are filled with the look's chair colour, so every look colours them.
 let CHAIR = "light";
 const CHAIRS = {
   light: { name: "Light-line lounge", model: "light-line lounge", finish: "Black shell with light lines" },
-  shell: { name: "Shell lounge", model: "three-shell lounge", finish: "Three curved dark shells with light-line edges, black pads" },
-  ottoman: { name: "Lounge and ottoman", model: "shell lounge and ottoman", finish: "Three curved walnut-tone shells, black pads, ottoman" },
+  shell: { name: "Shell lounge", model: "three-shell lounge", finish: "Three curved shells in the look's colour, dark striped pads" },
+  ottoman: { name: "Lounge and ottoman", model: "shell lounge and ottoman", finish: "Three curved shells in the look's colour, dark striped pads, ottoman" },
 };
 function chair2(x, key, ott) {
-  const zo = ott ? -30 : 70, sh = (P) => P.map(([z, y]) => [z + zo, y]), cy = `rgb(${CHAIR_RGB})`, wood = ott ? [22, 46, 20] : [210, 24, 8], hide = [215, 12, 11], metal = [220, 5, 52];
+  // every colour comes from the look's chair colour: shells filled with it, pads a near-black of the same hue with a
+  // filled stripe and light seams, rims and seams in a pale tint of it
+  const [cr, cg, cb] = CHAIR_RGB.split(",").map(Number), mx = Math.max(cr, cg, cb), mn = Math.min(cr, cg, cb), dl = mx - mn || 1, lum = (mx + mn) / 510;
+  const hue = Math.round(((mx === cr ? ((cg - cb) / dl) % 6 : mx === cg ? (cb - cr) / dl + 2 : (cr - cg) / dl + 4) * 60 + 360) % 360), sat = Math.round(Math.min(88, (100 * dl) / 255 / (1 - Math.abs(2 * lum - 1) || 1)));
+  const pale = [cr, cg, cb].map((v) => Math.round(v + (255 - v) * 0.62)).join(","), rim = `rgb(${pale})`, cy = `rgb(${CHAIR_RGB})`;
+  const zo = ott ? -30 : 70, sh = (P) => P.map(([z, y]) => [z + zo, y]), body = [hue, sat, Math.max(36, Math.min(48, lum * 80))], hide = [hue, 22, 8], dark = [hue, 30, 11];
   // a band along a side profile: the line C, made t mm thick (t > 0 goes behind or under the line, t < 0 in front or on top).
   // A shell is a thin band along a curved line; its pad is a thick band along the same line, on the other side.
   const band = (C, t) => { const N = C.map((q, i) => { const a = C[Math.max(0, i - 1)], b = C[Math.min(C.length - 1, i + 1)], dz = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dz, dy); return [-dy / L, dz / L]; });
     return [...C, ...C.map((q, i) => [q[0] + N[i][0] * t, q[1] + N[i][1] * t]).reverse()]; };
   const disc = (z, r, y, bg) => `<div class="f" style="left:${(x - r) * S}px;top:${-r * S}px;width:${2 * r * S}px;height:${2 * r * S}px;border-radius:50%;background:${bg};transform:translateY(${-y * S}px) translateZ(${z * S}px) rotateX(90deg)"></div>`;
-  // a star base: n flat legs that slope down from the stem to the floor, each with the look's light on its edges. A leg
-  // is one blade turned about the stem; "free" keeps all its faces drawn, because the view's face culling assumes
-  // faces that are square to the stand.
-  const base = (z, n, len, a0) => Array.from({ length: n }, (_, i) => `<div class="obj free" style="left:${x * S}px;top:0;width:0;height:0;transform:translateZ(${(zo + z) * S}px) rotateY(${a0 + (i * 360) / n}deg)">${prism({ x: 0, w: 46, tone: [215, 8, 15], edge: cy, lw: 4, P: [[16, 66], [len, 30], [len, 8], [16, 38]] })}</div>`).join("")
-    + cyl({ x, z: zo + z, y: 34, h: 268, r: 25, n: 6, tone: [34, 30] });
+  // a star base: n flat legs that slope down from the stem to a thin tip at the floor, each with a light on its edges.
+  // A leg is one blade turned about the stem; "free" keeps all its faces drawn, because the view's face culling
+  // assumes faces that are square to the stand. The stem is a tube in the chair colour.
+  const base = (z, n, len, a0) => Array.from({ length: n }, (_, i) => `<div class="obj free" style="left:${x * S}px;top:0;width:0;height:0;transform:translateZ(${(zo + z) * S}px) rotateY(${a0 + (i * 360) / n}deg)">${prism({ x: 0, w: 46, tone: dark, edge: rim, lw: 4, P: [[16, 70], [len, 20], [len, 8], [16, 38]] })}</div>`).join("")
+    + cyl({ x, z: zo + z, y: 34, h: 268, r: 25, n: 6, tone: [38, 34], hs: `${hue} ${sat}%` });
   const glow = `radial-gradient(circle, rgba(${CHAIR_RGB},.12) 0, rgba(${CHAIR_RGB},.12) 55%, rgba(${CHAIR_RGB},.3) 64%, rgba(${CHAIR_RGB},0) 72%)`;
-  const shell = (w, C, lw = 6) => prism({ x, w, tone: wood, edge: cy, lw, P: sh(band(C, 22)) }), pad = (w, C, t, ribs) => prism({ x, w, tone: hide, ribs, P: sh(band(C, -t)) });
-    // side profiles, z toward the front and y up: the seat dips and curls up at the back; the back and the head lean with it
+  const shell = (w, C, lw = 6) => prism({ x, w, tone: body, edge: rim, lw, spine: rim, P: sh(band(C, 22)) }), pad = (w, C, t, ribs) => prism({ x, w, tone: hide, ribs, seam: [pale, .6], stripe: [cy, .26], P: sh(band(C, -t)) });
+  // side profiles, z toward the front and y up: the seat dips and curls up at the back; the back and the head lean with it
   const seat = [[335, 372], [298, 396], [120, 372], [-100, 322], [-215, 304], [-262, 334]], back = [[-268, 356], [-334, 474], [-394, 604], [-434, 704]], head = [[-442, 726], [-478, 806], [-502, 886]];
   let f = disc(zo - 20, 560, 2, glow) + base(-20, 5, 345, 18);
   f += shell(660, seat) + pad(600, [[300, 404], [120, 380], [-100, 330], [-200, 314]], 108, 120);
   f += shell(660, back) + pad(600, [[-258, 372], [-326, 478], [-386, 606], [-424, 700]], 100, 120);
   f += shell(620, head, 5) + pad(560, [[-434, 730], [-470, 808], [-492, 880]], 92);
-  // two metal braces behind, from the back shell up to the head shell
-  [-1, 1].forEach((sx) => (f += prism({ x: x + sx * 175, w: 34, tone: metal, P: sh([[-384, 548], [-492, 792], [-512, 783], [-404, 539]]) })));
-  // pad arms that join the seat shell to the back shell
-  [-1, 1].forEach((sx) => (f += prism({ x: x + sx * 368, w: 84, tone: hide, edge: cy, lw: 4, P: sh([[-305, 520], [-110, 550], [110, 540], [205, 506], [190, 468], [-292, 468]]) })));
+  // one light fin behind, from the back shell up to the head shell
+  f += prism({ x, w: 70, tone: [hue, sat, 78], P: sh([[-384, 548], [-492, 792], [-516, 781], [-408, 537]]) });
+  // blade arms that join the seat shell to the back shell
+  [-1, 1].forEach((sx) => (f += prism({ x: x + sx * 362, w: 64, tone: dark, edge: rim, lw: 4, P: sh([[-305, 524], [130, 552], [232, 498], [196, 462], [-292, 468]]) })));
   if (ott) f += base(715, 4, 250, 45)
     + shell(600, [[925, 394], [888, 368], [715, 352], [540, 362], [505, 388]], 5) + pad(540, [[888, 378], [715, 362], [545, 372]], 104, 120);
   return `<div class="obj unit" data-id="${key}" style="left:0;top:0;width:0;height:0;transform:translateZ(0px)">${f}</div>`;
