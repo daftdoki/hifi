@@ -37,6 +37,8 @@ The names are `business` (the default), `business-light`, `backdraft`, `afterbur
 
 `?chair=light`, `?chair=shell`, `?chair=ottoman`, `?chair=leaf` or `?chair=leafott` chooses one of the five other listening chairs. The default is `lightott`, the light-line lounge with its ottoman. The menu at the foot of the page does the same.
 
+`?detail=low` or `?detail=full` fixes the detail level. Without it the page watches its own speed: when panning runs under 30 frames a second, or scene redraws stall, it steps down a level (no animations and glows, then a coarser drawing, then flat colour on small faces) and shows a "Low detail" button by Reset that restores full detail.
+
 A look is a `data-look` value on the root element. Its colours are a token block in the stylesheet, and the `LOOKS` table in the script holds what the scene needs: the chair's light colour and any connection colours that move.
 
 ## Limits

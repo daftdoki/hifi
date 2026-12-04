@@ -91,6 +91,9 @@ button:focus-visible { outline: 1px solid var(--glow); outline-offset: 2px; }
 .cables, .cables * { pointer-events: none; }
 /* a line takes a tap along its stroke only (an 18 px band), so the empty part of its face lets taps through */
 .cables .hit { pointer-events: stroke; cursor: pointer; }
+/* Reduced detail (the page sets data-detail when it runs slowly): no animations and no glows in the scene */
+:root[data-detail] .world *, :root[data-detail] .stage .roomline, :root[data-detail] .stage .roomtick { animation: none !important; box-shadow: none !important; text-shadow: none !important; }
+:root[data-detail] .tr .flow { opacity: 0; }
 /* the Cables button by Reset: off hides every connection line */
 .stage.nolinks .cable, .stage.nolinks .cables { visibility: hidden !important; }
 .zoomui button[aria-pressed="false"] { color: var(--faint); }
@@ -634,7 +637,7 @@ body { min-height: 100vh; }
         <div class="vg"><span>Gear, from behind</span><div class="seg"><button data-v="wallr" aria-pressed="false">Front wall</button><button data-v="sider" aria-pressed="false">Racks</button></div></div>
         <div class="vg end"><span>Selected component</span><div class="seg"><button data-z="front" aria-pressed="false">Front</button><button data-z="rear" aria-pressed="false">Back</button></div></div>
       </div>
-      <div class="stage" id="stage"><div class="pan" id="pan"><div class="cam" id="cam"><div class="world" id="world"></div></div></div><div class="zoomui"><span id="zlabel">100%</span><button id="zlinks" aria-pressed="true" aria-label="Show or hide the connections">Cables on</button><button id="zreset" aria-label="Reset the view and the selection">Reset</button></div></div>
+      <div class="stage" id="stage"><div class="pan" id="pan"><div class="cam" id="cam"><div class="world" id="world"></div></div></div><div class="zoomui"><span id="zlabel">100%</span><button id="zdetail" hidden aria-label="The page ran slowly and drew less detail. Tap for full detail.">Low detail</button><button id="zlinks" aria-pressed="true" aria-label="Show or hide the connections">Cables on</button><button id="zreset" aria-label="Reset the view and the selection">Reset</button></div></div>
       <div class="legend" id="legend"></div>
     </div>
     <div class="side"><div class="tour frame"><div class="hd"><span class="t">Components</span><span class="i">Pick one for a close-up</span></div><div id="tour"></div></div><div class="detail frame"><div class="hd"><span class="t">Detail</span><span class="i">Panels, figures, connections</span></div><div class="detailb" id="detail" aria-live="polite"></div></div></div>
@@ -1832,6 +1835,9 @@ let S = 0.3, SCENE = { w: 0, h: 0 };
 // wall-strip level of detail for slab(): 1 draws a strip per outline point, 3 every third point. Safari on mini painted the
 // whole window black once the overview passed about 6,000 faces; the overview walls are only a few px thick.
 let LOD = 1;
+// The detail level: 0 full; 1 no animations and no glows; 2 also a coarser drawing; 3 also flat colour on small faces.
+// DET: the state of the slow-page watch (see "detail" near the end).
+let DETAIL = 0; const DET = { pin: false, t: [], last: 0, moved: 0, on: false, slow: 0, wait: 0 };
 const faceHTML = (cls, w, h, tf, html = "", extra = "") => `<div class="f ${cls}" style="width:${w}px;height:${h}px;${extra}transform:${tf}">${html}</div>`;
 // box: x,z = centre in mm (z toward viewer), y = bottom in mm above floor
 function box(o) {
@@ -2511,6 +2517,7 @@ function fitBounds() {
   return { f: Math.min((a.r - a.l) / (b.r - b.l), (a.b - a.t) / (b.b - b.t)), dx: (a.l + a.r - b.l - b.r) / 2, dy: (a.t + a.b - b.t - b.b) / 2, bh: b.b - b.t, mv: top + bot + 2 * pad };
 }
 function build(mul = 1, fitting = false) {
+  if (!fitting && !build.depth) detBuild();
   if (state.link && !fitting) closeLink(false);
   const st = document.getElementById("stage");
   const overview = !state.zoom && state.view !== "spin", hk = `${state.view}|${innerWidth}`;
@@ -2522,7 +2529,7 @@ function build(mul = 1, fitting = false) {
   SCENE.w = ROOM.right - ROOM.left + 300;
   S0 = Math.min(st.clientWidth * 0.8 / SCENE.w, st.clientHeight * 0.74 / SCENE.h) * fit.k;
   S = S0 * mul * cam.k;
-  LOD = state.zoom || mul * cam.k > 1.3 ? 1 : 3;
+  LOD = state.zoom || mul * cam.k > (DETAIL >= 2 ? 2.4 : 1.3) ? 1 : 3;
   FOOT_PITCH = state.zoom ? 13 : state.view === "spin" ? 18 : Math.abs(VIEWS[state.view]?.[0] ?? 16);
   camEl.style.perspective = `${3200 * cam.k}px`; // keep the projection the same at every drawn scale
   uid = 0; fitBounds.far = null;
@@ -3096,7 +3103,8 @@ function indexFaces() {
         if (!bi && !fs.backgroundColor) { bi = BGC.get(cl); if (bi === undefined) BGC.set(cl, (bi = getComputedStyle(f).backgroundImage)); }
         const gr = bi && bi !== "none" && bi !== "initial" ? gradInfo(bi) : null;
         if (gr) { const w = parseFloat(fs.width) || f.offsetWidth, h = parseFloat(fs.height) || f.offsetHeight, L = (gr.axis === "x" ? w : gr.axis === "y" ? h : Math.max(w, h)) * dpr;
-          if (L <= (gr.radial ? 2.5 : 4) || (L <= 12 && gr.range * L <= 60)) flat.push([f, gr.rgb]); }
+          // at detail level 3 also every gradient up to 40 px and every one with little contrast
+          if (L <= (gr.radial ? 2.5 : 4) || (L <= 12 && gr.range * L <= 60) || (DETAIL >= 3 && (L <= 40 || gr.range <= 30))) flat.push([f, gr.rgb]); }
       }
       if (NO_CULL.test(cl)) continue;
       const m = mat(f), l = Math.hypot(m.m31, m.m32, m.m33) || 1; els.push(f); nv.push(m.m31 / l, m.m32 / l, m.m33 / l); st.push(g);
@@ -3422,6 +3430,7 @@ function applyCam() {
   // The pan moves a wrapper outside the perspective layer: in Safari that keeps frames at 17 ms where a translate on the
   // perspective layer itself gave 30 ms and more (measured 2026-12-01). Scale and label are written only when they change.
   panEl.style.transform = `translate(${cam.px}px, ${cam.py}px)`;
+  detMove();
   const sc = `scale(${cam.live})`, z = Math.round(cam.k * cam.live * 100) + "%";
   if (camEl.style.transform !== sc) camEl.style.transform = sc;
   if (zlabelEl.textContent !== z) zlabelEl.textContent = z;
@@ -3438,7 +3447,8 @@ const MAXK = 2.5;
 function sharpen() {
   const total = cam.k * cam.live, k = Math.min(total, MAXK);
   // a redraw stalls the page for about a second, so a change under 6 % keeps the drawn scale
-  if (Math.abs(k / cam.k - 1) < 0.06) { cullOffscreen(); return; }
+  // at detail level 2 and up only a large change is worth the stall
+  if (Math.abs(k / cam.k - 1) < (DETAIL >= 2 ? 0.35 : 0.06)) { cullOffscreen(); return; }
   // keep the on-screen size: drawn scale k, the rest as a CSS scale on the camera layer
   cam.k = k; cam.live = total / k; applyCam();
   build(state.zoom ? zoomMul() : 1);
@@ -3547,5 +3557,47 @@ const lookFromUrl = () => { try { const q = new URLSearchParams(location.search)
   cs.addEventListener("change", () => { setChair(cs.value); try { localStorage.setItem("chrack-chair", CHAIR); } catch (e) {} build(state.zoom ? zoomMul() : 1); detail(); });
   addEventListener("hashchange", () => { const h = location.hash.slice(1); if (LOOKS[h] && h !== LOOK) change(h, false); }); }
 
+// ===================== detail =====================
+// The page watches its own speed and draws less when it is slow. Two signals. Frames: while the view is panned or
+// zoomed, the time between frames; when 6 in 10 of the last 40 take longer than 34 ms (under 30 a second), go one level
+// down. Stalls: the time from the start of a scene build to the second frame after it; two builds over 1.5 s, one level
+// down. It never goes back up by itself: the "Low detail" button by Reset does that and stops the watch. ?detail=low and
+// ?detail=full fix the level. The level is stored, so the next visit starts there.
+function setDetail(n, redraw = true) {
+  n = Math.max(0, Math.min(3, n | 0)); const was = DETAIL; DETAIL = n;
+  if (n) document.documentElement.dataset.detail = n; else delete document.documentElement.dataset.detail;
+  document.getElementById("zdetail").hidden = !n; DET.t.length = 0; DET.slow = 0; DET.wait = performance.now() + 4000;
+  if (redraw && n !== was) build(state.zoom ? zoomMul() : 1);
+}
+function detDown(why) {
+  DET.why = why; if (DET.pin || DETAIL >= 3 || performance.now() < DET.wait) return;
+  setDetail(DETAIL + 1); try { localStorage.setItem("chrack-detail", DETAIL); } catch (e) {}
+}
+// called on every pan and zoom frame: note the movement and keep a frame clock going while it lasts
+function detMove() {
+  DET.moved = performance.now(); if (DET.on || DET.pin || DETAIL >= 3) return;
+  DET.on = true; DET.last = 0;
+  const tick = (now) => {
+    if (now - DET.moved > 400 || document.hidden) { DET.on = false; return; }
+    const dt = now - DET.last; DET.last = now;
+    // count a frame only when the view moved during it; a gap over a second is a rebuild or a hidden page, not a frame
+    if (dt < 1000 && now - DET.moved < 60 && now > DET.wait) { DET.t.push(dt); if (DET.t.length > 40) DET.t.shift();
+      if (DET.t.length === 40 && DET.t.filter((d) => d > 34).length >= 24) detDown("frames"); }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+// called at the start of a scene build
+function detBuild() {
+  if (DET.pin || DETAIL >= 3) return; const t0 = performance.now();
+  requestAnimationFrame(() => requestAnimationFrame((now) => { if (document.hidden || t0 < DET.wait) return; const dt = now - t0; if (dt > 1500 && dt < 20000) { if (++DET.slow >= 2) detDown("stall"); } }));
+}
+{ let q = null, st = null; try { q = new URLSearchParams(location.search).get("detail"); } catch (e) {} try { st = localStorage.getItem("chrack-detail"); } catch (e) {}
+  if (q === "low" || q === "full") { DET.pin = true; setDetail(q === "low" ? 3 : 0, false); }
+  else if (st === "full") DET.pin = true;
+  else if (+st >= 1) setDetail(+st, false);
+  // no stored level: start one level down where the browser asks for less motion or less data, or has two cores or fewer
+  else if ((window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) || (navigator.connection && navigator.connection.saveData) || navigator.hardwareConcurrency <= 2) { DET.why = "hint"; setDetail(1, false); }
+  document.getElementById("zdetail").addEventListener("click", () => { DET.pin = true; try { localStorage.setItem("chrack-detail", "full"); } catch (e) {} setDetail(0); }); }
 build(); detail();
 </script>
