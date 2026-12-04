@@ -2236,6 +2236,8 @@ let CHAIR = "light";
 const CHAIRS = {
   light: { name: "Light-line lounge", model: "light-line lounge", finish: "Black shell with light lines" },
   shell: { name: "Shell lounge", model: "three-shell lounge", finish: "Three curved shells in the look's colour, dark striped pads" },
+  leaf: { name: "Leaf lounge", model: "leaf lounge", finish: "One curved shell in the look's colour with raised sides, dark striped pad, pedestal base" },
+  leafott: { name: "Leaf lounge and ottoman", model: "leaf lounge and ottoman", finish: "One curved shell in the look's colour with raised sides, dark striped pad, pedestal base, ottoman" },
   ottoman: { name: "Lounge and ottoman", model: "shell lounge and ottoman", finish: "Three curved shells in the look's colour, dark striped pads, ottoman" },
 };
 function chair2(x, key, ott) {
@@ -2271,7 +2273,74 @@ function chair2(x, key, ott) {
     + shell(600, [[925, 394], [888, 368], [715, 352], [540, 362], [505, 388]], 5) + pad(540, [[888, 378], [715, 362], [545, 372]], 104, 120);
   return `<div class="obj unit" data-id="${key}" style="left:0;top:0;width:0;height:0;transform:translateZ(0px)">${f}</div>`;
 }
+// One flat four-corner face anywhere in space. a, b, c, d: the corners in order, [x, y, z] in mm with y up. The face is
+// drawn as an SVG shape in its own plane, so it can be any quadrilateral. The tr class keeps it drawn from both sides. o.c0, o.c1: the
+// fill at the a-b end and at the d-c end. o.more: extra shapes and lines in the same plane, { pts, fill } or
+// { pts, stroke, sw (mm), glow }.
+let QID = 0;
+function quad3(a, b, c, d, o) {
+  const px = (q) => [q[0] * S, -q[1] * S, q[2] * S], sub = (u, v) => [u[0] - v[0], u[1] - v[1], u[2] - v[2]], dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2],
+    cross = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], unit = (u) => { const l = Math.hypot(...u); return l > 1e-6 ? u.map((k) => k / l) : null; };
+  const A = px(a), e1 = unit(sub(px(b), A)) || unit(sub(px(c), A)); if (!e1) return "";
+  const n = unit(cross(e1, sub(px(d), A))) || unit(cross(e1, sub(px(c), A))); if (!n) return "";
+  const e2 = cross(n, e1), loc = (q) => { const v = sub(px(q), A); return [dot(v, e1), dot(v, e2)]; }, Q = [a, b, c, d].map(loc);
+  const u0 = Math.min(...Q.map((q) => q[0])) - 1, v0 = Math.min(...Q.map((q) => q[1])) - 1, w = Math.max(...Q.map((q) => q[0])) + 1 - u0, h = Math.max(...Q.map((q) => q[1])) + 1 - v0;
+  const O = A.map((k, i) => k + u0 * e1[i] + v0 * e2[i]), str = (P) => P.map((q) => `${q[0].toFixed(2)},${q[1].toFixed(2)}`).join(" "), mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  const g = `q${++QID}`, m0 = mid(Q[0], Q[1]), m1 = mid(Q[3], Q[2]);
+  let sv = `<defs><linearGradient id="${g}" gradientUnits="userSpaceOnUse" x1="${m0[0].toFixed(1)}" y1="${m0[1].toFixed(1)}" x2="${m1[0].toFixed(1)}" y2="${m1[1].toFixed(1)}"><stop offset="0" stop-color="${o.c0}"/><stop offset="1" stop-color="${o.c1}"/></linearGradient></defs><polygon points="${str(Q)}" fill="url(#${g})" stroke="url(#${g})" stroke-width=".8"/>`;
+  (o.more || []).forEach((k) => { const P = str(k.pts.map(loc));
+    sv += k.fill ? `<polygon points="${P}" fill="${k.fill}"/>` : (k.glow ? `<polyline points="${P}" fill="none" stroke="${k.stroke}" stroke-opacity=".3" stroke-width="${k.sw * S * 3.2}" stroke-linecap="round"/>` : "") + `<polyline points="${P}" fill="none" stroke="${k.stroke}" stroke-opacity="${k.op || 1}" stroke-width="${k.sw * S}" stroke-linecap="round"/>`; });
+  return `<div class="f tr" style="width:${w.toFixed(2)}px;height:${h.toFixed(2)}px;transform-origin:0 0;transform:matrix3d(${[...e1, 0, ...e2, 0, ...n, 0, ...O, 1].map((k) => +k.toFixed(5)).join(",")})"><svg viewBox="${u0.toFixed(2)} ${v0.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}" preserveAspectRatio="none" style="overflow:visible">${sv}</svg></div>`;
+}
+// The leaf lounge: a fresh design with no flat panels. One shell runs from the front lip, through the seat and up the
+// back to a narrow tip, in one smooth line, wide at the hips and narrow at both ends like a leaf. Its sides rise into
+// two wings where the arms rest. A pad with sloped edges lies in it. It stands on a pedestal that flares to a round plate.
+// Every face is a quad3, so the widths can change along the line. All colours come from the look's chair colour.
+function chair3(x, key, ott) {
+  const [cr, cg, cb] = CHAIR_RGB.split(",").map(Number), mx = Math.max(cr, cg, cb), mn = Math.min(cr, cg, cb), dl = mx - mn || 1, lum = (mx + mn) / 510;
+  const hue = Math.round(((mx === cr ? ((cg - cb) / dl) % 6 : mx === cg ? (cb - cr) / dl + 2 : (cr - cg) / dl + 4) * 60 + 360) % 360), sat = Math.round(Math.min(88, (100 * dl) / 255 / (1 - Math.abs(2 * lum - 1) || 1)));
+  const pale = `rgb(${[cr, cg, cb].map((v) => Math.round(v + (255 - v) * 0.62)).join(",")})`, cy = `rgb(${CHAIR_RGB})`, L0 = Math.max(34, Math.min(46, lum * 76)), zo = ott ? -30 : 70;
+  const body = (k) => `hsl(${hue} ${sat}% ${(L0 + k).toFixed(1)}%)`, hide = (k) => `hsl(${hue} 20% ${(9 + k).toFixed(1)}%)`;
+  // a smooth line through the given points (Catmull-Rom), cut into n pieces
+  const smooth = (P, n) => { const m = P.length - 1, out = []; for (let i = 0; i <= n; i++) { const t = (i / n) * m, k = Math.min(m - 1, Math.floor(t)), f = t - k, p0 = P[Math.max(0, k - 1)], p1 = P[k], p2 = P[k + 1], p3 = P[Math.min(m, k + 2)];
+    out.push(p1.map((_, j) => 0.5 * (2 * p1[j] + (p2[j] - p0[j]) * f + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * f * f + (3 * p1[j] - p0[j] - 3 * p2[j] + p3[j]) * f * f * f))); } return out; };
+  const disc = (z, r, y, bg) => `<div class="f" style="left:${(x - r) * S}px;top:${-r * S}px;width:${2 * r * S}px;height:${2 * r * S}px;border-radius:50%;background:${bg};transform:translateY(${-y * S}px) translateZ(${z * S}px) rotateX(90deg)"></div>`;
+  // ctrl: [z, y, width] from the front end to the far end. pad: the first and last row under the pad. wing: the first
+  // and last row of the raised sides and their height, or null.
+  const leaf = (ctrl, n, pad, wing) => {
+    const R = smooth(ctrl, n).map(([z, y, w]) => ({ z: z + zo, y, w })); let f = "";
+    R.forEach((r, i) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(n, i + 1)], l = Math.hypot(b.z - a.z, b.y - a.y); r.nz = (b.y - a.y) / l; r.ny = -(b.z - a.z) / l; // toward the sitter
+      r.k = 11 * (0.8 * r.ny + 0.45 * r.nz); r.h = wing && i >= wing[0] && i <= wing[1] ? wing[2] * Math.sin((Math.PI * (i - wing[0])) / (wing[1] - wing[0])) ** 0.8 : 0;
+      const t = pad && i >= pad[0] && i <= pad[1] ? Math.min(i - pad[0], pad[1] - i) : -1; r.o = t < 0 ? 0 : t === 0 ? 8 : t === 1 ? 48 : 66; r.pw = Math.max(70, r.w - (t === 0 ? 190 : 124)); });
+    const at = (r, sx, half, off) => [x + sx * half, r.y + r.ny * off, r.z + r.nz * off];
+    for (let i = 0; i < n; i++) { const p = R[i], q = R[i + 1];
+      // the shell, with a light on each free edge and one down the middle
+      const more = [{ pts: [at(p, 0, 0, 0), at(q, 0, 0, 0)], stroke: pale, sw: 3, op: .8 }];
+      [-1, 1].forEach((sx) => { if (!(p.h > 0 || q.h > 0)) more.push({ pts: [at(p, sx, p.w / 2 - 3, 0), at(q, sx, q.w / 2 - 3, 0)], stroke: pale, sw: 6, glow: 1 }); });
+      f += quad3(at(p, -1, p.w / 2, 0), at(p, 1, p.w / 2, 0), at(q, 1, q.w / 2, 0), at(q, -1, q.w / 2, 0), { c0: body(p.k), c1: body(q.k), more });
+      // the raised sides: each leans out a little and carries the light on its top edge
+      if (p.h > 0 || q.h > 0) [-1, 1].forEach((sx) => { const po = at(p, sx, p.w / 2 + 0.32 * p.h, p.h), qo = at(q, sx, q.w / 2 + 0.32 * q.h, q.h);
+        f += quad3(at(p, sx, p.w / 2, 0), at(q, sx, q.w / 2, 0), qo, po, { c0: body(p.k - 5), c1: body(q.k - 5), more: [{ pts: [po, qo], stroke: pale, sw: 6, glow: 1 }] }); });
+      // the pad: a dark top with a stripe in the chair colour and a seam at each row, and a sloped edge down each side
+      if (pad && i >= pad[0] && i < pad[1]) { const s0 = 0.14 * p.pw, s1 = 0.14 * q.pw;
+        f += quad3(at(p, -1, p.pw / 2, p.o), at(p, 1, p.pw / 2, p.o), at(q, 1, q.pw / 2, q.o), at(q, -1, q.pw / 2, q.o), { c0: hide(p.k * 0.5), c1: hide(q.k * 0.5), more: [
+          { pts: [at(p, -1, s0, p.o), at(p, 1, s0, p.o), at(q, 1, s1, q.o), at(q, -1, s1, q.o)], fill: cy },
+          ...(i > pad[0] && (i - pad[0]) % 2 === 0 ? [{ pts: [at(p, -1, p.pw / 2, p.o), at(p, 1, p.pw / 2, p.o)], stroke: pale, sw: 2.5, op: .55 }] : [])] });
+        [-1, 1].forEach((sx) => (f += quad3(at(p, sx, p.pw / 2, p.o), at(q, sx, q.pw / 2, q.o), at(q, sx, q.pw / 2 + 40, 3), at(p, sx, p.pw / 2 + 40, 3), { c0: hide(-3), c1: hide(-3) }))); }
+    }
+    return f;
+  };
+  // the pedestal: a round plate with a light ring, rings that step in toward the stem, and a stem in the chair colour
+  const stand = (z, r, top) => cyl({ x, z: zo + z, y: 2, h: 12, r, n: 18, dark: true, topColor: `radial-gradient(circle, ${hide(2)} 0 78%, ${cy} 82%, ${pale} 86% 90%, ${cy} 94%, ${hide(0)} 97%)` })
+    + [0.66, 0.5, 0.37, 0.27, 0.19].map((k, i) => disc(zo + z, r * k, 18 + 13 * i + 2 * i * i, `radial-gradient(circle, ${body(6)} 0 60%, ${body(-2 - i)} 86%, ${pale} 94%)`)).join("")
+    + cyl({ x, z: zo + z, y: 60, h: top - 60, r: r * 0.11, n: 8, tone: [L0 - 8, 30], hs: `${hue} ${sat}%` });
+  let f = disc(zo - 40, 560, 2, `radial-gradient(circle, rgba(${CHAIR_RGB},.12) 0, rgba(${CHAIR_RGB},.12) 55%, rgba(${CHAIR_RGB},.3) 64%, rgba(${CHAIR_RGB},0) 72%)`) + stand(-40, 300, 338);
+  f += leaf([[378, 312, 380], [332, 372, 560], [200, 382, 660], [0, 346, 710], [-170, 312, 710], [-272, 332, 700], [-338, 422, 690], [-388, 560, 660], [-432, 700, 600], [-476, 830, 500], [-516, 930, 350], [-548, 992, 170]], 18, [2, 16], [4, 12, 175]);
+  if (ott) f += stand(700, 190, 372) + leaf([[932, 318, 300], [880, 366, 470], [760, 386, 560], [640, 386, 560], [520, 366, 470], [468, 318, 300]], 7, [1, 6], null);
+  return `<div class="obj unit" data-id="${key}" style="left:0;top:0;width:0;height:0;transform:translateZ(0px)">${f}</div>`;
+}
 function chair(x, key) {
+  if (CHAIR === "leaf" || CHAIR === "leafott") return chair3(x, key, CHAIR === "leafott");
   if (CHAIR !== "light") return chair2(x, key, CHAIR === "ottoman");
   const zo = 72, sh = (P) => P.map(([z, y]) => [z + zo, y]), cy = `rgb(${CHAIR_RGB})`;
   let f = `<div class="f" style="left:${(x - 560) * S}px;top:${-560 * S}px;width:${1120 * S}px;height:${1120 * S}px;border-radius:50%;background:radial-gradient(circle, rgba(${CHAIR_RGB},.12) 0, rgba(${CHAIR_RGB},.12) 55%, rgba(${CHAIR_RGB},.3) 64%, rgba(${CHAIR_RGB},0) 72%);transform:translateY(${-2 * S}px) translateZ(${(zo - 60) * S}px) rotateX(90deg)"></div>`;
