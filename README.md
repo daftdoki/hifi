@@ -35,6 +35,8 @@ The names are `business` (the default), `business-light`, `backdraft`, `afterbur
 
 `?frame=line` draws the section frames as a plain 2 px line with corner brackets. The default is the cut-corner frame.
 
+`?chair=shell` or `?chair=ottoman` chooses one of the two other listening chairs. The default is `light`. The menu at the foot of the page does the same.
+
 A look is a `data-look` value on the root element. Its colours are a token block in the stylesheet, and the `LOOKS` table in the script holds what the scene needs: the chair's light colour and any connection colours that move.
 
 ## Limits

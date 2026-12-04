@@ -636,7 +636,7 @@ body { min-height: 100vh; }
     </div>
     <div class="side"><div class="tour frame"><div class="hd"><span class="t">Components</span><span class="i">Pick one for a close-up</span></div><div id="tour"></div></div><div class="detail frame"><div class="hd"><span class="t">Detail</span><span class="i">Panels, figures, connections</span></div><div class="detailb" id="detail" aria-live="polite"></div></div></div>
   </div>
-  <div class="lookbar"><label for="looksel">Look</label><select id="looksel"></select></div>
+  <div class="lookbar"><label for="chairsel">Chair</label><select id="chairsel"></select><label for="looksel">Look</label><select id="looksel"></select></div>
 </div>
 
 <script>
@@ -2225,7 +2225,33 @@ function prism(o) {
 // Listening chair: an invented lounge chair in the style of the room's light lines. A faceted black shell (back, seat and
 // front lip in one piece), dark pads set into it, two blade arms, and a wedge foot on a round plate with a light ring.
 // Front is +z; the stand turns it to face the front wall.
+// Three chairs, all invented and none a real product. "light" is the first one. "shell" and "ottoman" take their form from
+// the mid-century moulded-shell lounge: three separate shells (seat, back, head), a thick pad on each, pad arms and a
+// five-star swivel base. The shells carry the look's light lines on their edges, so every look can colour them.
+let CHAIR = "light";
+const CHAIRS = {
+  light: { name: "Light-line lounge", model: "light-line lounge", finish: "Black shell with light lines" },
+  shell: { name: "Shell lounge", model: "three-shell lounge", finish: "Three dark shells with light-line edges, ribbed pads" },
+  ottoman: { name: "Lounge and ottoman", model: "shell lounge and ottoman", finish: "Walnut-tone shells with light-line edges, black pads" },
+};
+function chair2(x, key, ott) {
+  const zo = ott ? -70 : 40, sh = (P) => P.map(([z, y]) => [z + zo, y]), cy = `rgb(${CHAIR_RGB})`, wood = ott ? [24, 44, 21] : [210, 24, 8], pad = [212, 14, 13];
+  const disc = (z, r, y, bg) => `<div class="f" style="left:${(x - r) * S}px;top:${-r * S}px;width:${2 * r * S}px;height:${2 * r * S}px;border-radius:50%;background:${bg};transform:translateY(${-y * S}px) translateZ(${z * S}px) rotateX(90deg)"></div>`;
+  // a five-star base seen from above: five dark legs, each with a light line down it
+  const star = `radial-gradient(circle, #0c1016 0 15%, rgba(0,0,0,0) 16%), repeating-conic-gradient(from -1.5deg, ${cy} 0 3deg, rgba(0,0,0,0) 3deg 72deg), repeating-conic-gradient(from -7deg, #1b2028 0 14deg, rgba(0,0,0,0) 14deg 72deg)`;
+  const glow = `radial-gradient(circle, rgba(${CHAIR_RGB},.12) 0, rgba(${CHAIR_RGB},.12) 55%, rgba(${CHAIR_RGB},.3) 64%, rgba(${CHAIR_RGB},0) 72%)`;
+  const shell = (w, P, lw = 6) => prism({ x, w, tone: wood, edge: cy, lw, P: sh(P) }), cush = (w, P, ribs) => prism({ x, w, tone: pad, ribs, P: sh(P) });
+  let f = disc(zo - 40, 560, 2, glow) + disc(zo - 40, 340, 5, star) + prism({ x, w: 80, tone: [210, 10, 12], P: sh([[-80, 290], [0, 290], [0, 6], [-80, 6]]) });
+  f += shell(640, [[330, 400], [-230, 300], [-240, 272], [322, 372]]) + cush(560, [[310, 415], [-200, 322], [-215, 430], [300, 520]], 110);
+  f += shell(640, [[-250, 330], [-420, 700], [-448, 690], [-278, 318]]) + cush(560, [[-262, 372], [-413, 703], [-322, 745], [-171, 414]], 110);
+  f += shell(560, [[-432, 730], [-520, 960], [-548, 950], [-460, 720]], 5) + cush(480, [[-424, 735], [-508, 955], [-424, 987], [-340, 767]]);
+  [-1, 1].forEach((sx) => (f += prism({ x: x + sx * 335, w: 70, tone: wood, edge: cy, lw: 5, P: sh([[-330, 560], [150, 520], [160, 470], [-320, 505]]) })));
+  if (ott) f += disc(zo + 700, 250, 5, star) + prism({ x, w: 70, tone: [210, 10, 12], P: sh([[665, 350], [735, 350], [735, 6], [665, 6]]) })
+    + shell(560, [[905, 392], [495, 364], [497, 336], [907, 364]], 5) + cush(490, [[890, 404], [510, 378], [505, 478], [885, 504]], 110);
+  return `<div class="obj unit" data-id="${key}" style="left:0;top:0;width:0;height:0;transform:translateZ(0px)">${f}</div>`;
+}
 function chair(x, key) {
+  if (CHAIR !== "light") return chair2(x, key, CHAIR === "ottoman");
   const zo = 72, sh = (P) => P.map(([z, y]) => [z + zo, y]), cy = `rgb(${CHAIR_RGB})`;
   let f = `<div class="f" style="left:${(x - 560) * S}px;top:${-560 * S}px;width:${1120 * S}px;height:${1120 * S}px;border-radius:50%;background:radial-gradient(circle, rgba(${CHAIR_RGB},.12) 0, rgba(${CHAIR_RGB},.12) 55%, rgba(${CHAIR_RGB},.3) 64%, rgba(${CHAIR_RGB},0) 72%);transform:translateY(${-2 * S}px) translateZ(${(zo - 60) * S}px) rotateX(90deg)"></div>`;
   f += cyl({ x, z: zo - 60, y: 3, h: 42, r: 350, n: 28, dark: true, topColor: `radial-gradient(circle, #0c1016 0 70%, ${cy} 73%, #eafcff 76% 80%, ${cy} 83%, #0c1016 87%)` });
@@ -3413,6 +3439,12 @@ const lookFromUrl = () => { try { const q = new URLSearchParams(location.search)
   // a new look redraws the scene at the current zoom and keeps the selection
   const change = (key, keep) => { setLook(key); closeLink(false); build(state.zoom ? zoomMul() : 1); detail(); if (keep) { try { localStorage.setItem("chrack-look", LOOK); } catch (e) {} try { history.replaceState(null, "", "#" + LOOK); } catch (e) {} } };
   s.addEventListener("change", () => change(s.value, true));
+  // the chair: ?chair=name, the stored choice, then the first one
+  const cs = document.getElementById("chairsel"); cs.innerHTML = Object.entries(CHAIRS).map(([key, c]) => `<option value="${key}">${c.name}</option>`).join("");
+  const setChair = (key) => { CHAIR = CHAIRS[key] ? key : "light"; cs.value = CHAIR; UNITS.chair.model = CHAIRS[CHAIR].model; UNITS.chair.tiles[1] = ["Finish", CHAIRS[CHAIR].finish]; };
+  let c = null; try { c = new URLSearchParams(location.search).get("chair"); } catch (e) {} if (!CHAIRS[c]) try { c = localStorage.getItem("chrack-chair"); } catch (e) {}
+  setChair(c);
+  cs.addEventListener("change", () => { setChair(cs.value); try { localStorage.setItem("chrack-chair", CHAIR); } catch (e) {} build(state.zoom ? zoomMul() : 1); detail(); });
   addEventListener("hashchange", () => { const h = location.hash.slice(1); if (LOOKS[h] && h !== LOOK) change(h, false); }); }
 
 build(); detail();
