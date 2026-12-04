@@ -2489,7 +2489,7 @@ function roomHTML() {
 const FIT = {}, FIT_M = { l: 24, r: 24, t: 12, b: 46 }, STAGE_H = {}; // STAGE_H: fitted stage height per view and stage width
 // Fits are kept in localStorage, so a view fitted on an earlier visit needs one build, not three. The key holds a hash of
 // the stands and unit sizes; a kept fit is checked against the built scene the first time it is used and dropped if off.
-const FIT_OLD = new Set(), FIT_OK = new Set(), FIT_LS = "chrack-fit-3-" + [...JSON.stringify([STANDS, Object.values(UNITS).map((u) => [u.w, u.h, u.d]), FIT_M])].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 7);
+const FIT_OLD = new Set(), FIT_OK = new Set(), H_OK = new Set(), FIT_LS = "chrack-fit-3-" + [...JSON.stringify([STANDS, Object.values(UNITS).map((u) => [u.w, u.h, u.d]), FIT_M])].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 7);
 try { const j = JSON.parse(localStorage.getItem(FIT_LS) || "null"); if (j) { Object.assign(FIT, j.f); Object.assign(STAGE_H, j.h); Object.keys(j.f).forEach((k) => FIT_OLD.add(k)); } } catch (e) {}
 const saveFit = () => { try { localStorage.setItem(FIT_LS, JSON.stringify({ f: FIT, h: STAGE_H })); } catch (e) {} };
 const fitKey = () => { const st = document.getElementById("stage"); return `${state.view}|${st.clientWidth}x${st.clientHeight}`; };
@@ -2559,6 +2559,11 @@ function build(mul = 1, fitting = false) {
   // world, which needs no rebuild.
   if (overview && cam.k === 1 && !fitting && FIT[fitKey()] && !FIT_OK.has(fitKey())) {
     const key = fitKey(), m = fitBounds(); FIT_OK.add(key);
+    // A kept stage height can be too tall for the scene as it is now: the fit is then limited by the width and passes the
+    // check below, and the view keeps an empty band (the owner, 2026-12-04: corner view 1 only). Checked once a session
+    // per view: when the scene needs over 20 px less than the kept height, drop the height and the fit and fit again.
+    if (STAGE_H[hk] && !H_OK.has(hk)) { H_OK.add(hk);
+      if (STAGE_H[hk] - Math.round(m.bh + m.mv + 8) > 20) { FIT_OK.delete(key); FIT_OLD.delete(key); delete FIT[key]; delete STAGE_H[hk]; st.style.height = ""; build(mul); return; } }
     if (FIT_OLD.has(key) && (Math.abs(m.f - 1) > 0.03 || Math.abs(m.dx) > 40 || Math.abs(m.dy) > 40)) { FIT_OK.delete(key); FIT_OLD.delete(key); delete FIT[key]; delete STAGE_H[hk]; build(mul); return; }
     if (Math.abs(m.dx) > 1 || Math.abs(m.dy) > 1) {
       FIT[key].dx += m.dx; FIT[key].dy += m.dy; saveFit();
@@ -3508,7 +3513,7 @@ document.getElementById("zreset").addEventListener("click", resetAll);
 document.getElementById("zlinks").addEventListener("click", (e) => { const on = stageEl.classList.toggle("nolinks") === false; e.currentTarget.setAttribute("aria-pressed", on); e.currentTarget.textContent = on ? "Cables on" : "Cables off"; if (!on && state.link) closeLink(); });
 let rt, lastW = innerWidth; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => {
   // a width change refits the stage height from the CSS default; a height-only change (phone toolbars) keeps it
-  if (innerWidth !== lastW) { lastW = innerWidth; stageEl.style.height = ""; for (const k in STAGE_H) delete STAGE_H[k]; FIT_OK.clear(); }
+  if (innerWidth !== lastW) { lastW = innerWidth; stageEl.style.height = ""; for (const k in STAGE_H) delete STAGE_H[k]; FIT_OK.clear(); H_OK.clear(); }
   build(state.zoom ? zoomMul() : 1); }, 150); });
 // ===================== looks =====================
 // A look is a data-look value on the root (the colours are in the stylesheet) plus what the scene needs in script: the
