@@ -1,4 +1,4 @@
-<title>Listening Room Tour</title>
+<title>Daft Hifi</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Barlow+Condensed:wght@500;600&display=swap">
 <style>
@@ -478,6 +478,7 @@ body { min-height: 100vh; }
 .stops .g > span { padding-top: 6px; }
 .stops .g > div { display: grid; gap: 1px; }
 .stop { display: block; width: 100%; text-align: left; padding: 4px 8px 3px; font: 500 14px/1.35 var(--body); letter-spacing: 0; text-transform: none; }
+.stop.note { cursor: default; }
 .stop small { font: inherit; font-weight: 400; color: var(--dim); text-shadow: none; }
 .stop[aria-pressed="true"] small { color: inherit; }
 
@@ -767,9 +768,10 @@ const TOUR = [
   ["Speakers", [["alexxL", "Speakers"], ["subL", "Subwoofers"]]],
   ["Mains", [["everest", "Everest-X"], ["ty1", "Typhon-X"]]],
   ["Stands", [["rack:sxr", "SXR stands"], ["rack:sxrc", "SXRC stand"]]],
-  ["Room", [["avFL", "Bass traps"]]],
+  ["Room", [["avFL", "Bass traps"], ["note:Vicoustic room treatments", "Not shown"]]],
 ];
-const STOPS = TOUR.flatMap(([, list]) => list.map(([k]) => k));
+// a "note:" entry is a plain line in the list: something in the room that the scene does not draw
+const STOPS = TOUR.flatMap(([, list]) => list.map(([k]) => k)).filter((k) => !k.startsWith("note:"));
 const stopOf = (key) => STOPS.indexOf(SAME[key] || key);
 // The HRS stands (the owner, 2026-12-01): list entries and cards of their own, the two SXR as one entry. They are not units:
 // state.rack names the one selected. Sizes are HRS's: SXR-1719 frame 640 x 432 mm with M3X2-1719 bases 483 x 432 x 76;
@@ -3219,7 +3221,7 @@ const stopName = (k) => { if (k.startsWith("rack:")) { const R = RACKS[k.slice(5
   const u = UNITS[k]; return `${u.maker === "CH" ? "CH Precision" : u.maker} ${u.model} <small>${STOP_ROLE[k] || u.name}</small>`; };
 function tourPanel() {
   const i = state.rack ? STOPS.indexOf("rack:" + state.rack) : state.sel ? stopOf(state.sel) : -1;
-  document.getElementById("tour").innerHTML = `<div class="stops">${TOUR.map(([g, list]) => `<div class="g"><span>${g}</span><div>${list.map(([k, label]) => `<button class="stop" data-stop="${k}" aria-pressed="${STOPS[i] === k}">${stopName(k)}</button>`).join("")}</div></div>`).join("")}</div>`;
+  document.getElementById("tour").innerHTML = `<div class="stops">${TOUR.map(([g, list]) => `<div class="g"><span>${g}</span><div>${list.map(([k, label]) => k.startsWith("note:") ? `<div class="stop note">${k.slice(5)} <small>${label}</small></div>` : `<button class="stop" data-stop="${k}" aria-pressed="${STOPS[i] === k}">${stopName(k)}</button>`).join("")}</div></div>`).join("")}</div>`;
 }
 // everything back to the opening state: no selection, no close-up, no zoom or pan, the Isometric view (the Reset
 // button and a tap on the chair)
