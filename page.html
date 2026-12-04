@@ -2241,14 +2241,16 @@ function chair2(x, key, ott) {
   const band = (C, t) => { const N = C.map((q, i) => { const a = C[Math.max(0, i - 1)], b = C[Math.min(C.length - 1, i + 1)], dz = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dz, dy); return [-dy / L, dz / L]; });
     return [...C, ...C.map((q, i) => [q[0] + N[i][0] * t, q[1] + N[i][1] * t]).reverse()]; };
   const disc = (z, r, y, bg) => `<div class="f" style="left:${(x - r) * S}px;top:${-r * S}px;width:${2 * r * S}px;height:${2 * r * S}px;border-radius:50%;background:${bg};transform:translateY(${-y * S}px) translateZ(${z * S}px) rotateX(90deg)"></div>`;
-  // a star base seen from above: dark legs, each with a light line down it
-  const star = (n) => `radial-gradient(circle, #0c1016 0 15%, rgba(0,0,0,0) 16%), repeating-conic-gradient(from -1.5deg, ${cy} 0 3deg, rgba(0,0,0,0) 3deg ${360 / n}deg), repeating-conic-gradient(from -7deg, #1b2028 0 14deg, rgba(0,0,0,0) 14deg ${360 / n}deg)`;
+  // a star base: n flat legs that slope down from the stem to the floor, each with the look's light on its edges. A leg
+  // is one blade turned about the stem; "free" keeps all its faces drawn, because the view's face culling assumes
+  // faces that are square to the stand.
+  const base = (z, n, len, a0) => Array.from({ length: n }, (_, i) => `<div class="obj free" style="left:${x * S}px;top:0;width:0;height:0;transform:translateZ(${(zo + z) * S}px) rotateY(${a0 + (i * 360) / n}deg)">${prism({ x: 0, w: 46, tone: [215, 8, 15], edge: cy, lw: 4, P: [[16, 66], [len, 30], [len, 8], [16, 38]] })}</div>`).join("")
+    + cyl({ x, z: zo + z, y: 34, h: 268, r: 25, n: 6, tone: [34, 30] });
   const glow = `radial-gradient(circle, rgba(${CHAIR_RGB},.12) 0, rgba(${CHAIR_RGB},.12) 55%, rgba(${CHAIR_RGB},.3) 64%, rgba(${CHAIR_RGB},0) 72%)`;
   const shell = (w, C, lw = 6) => prism({ x, w, tone: wood, edge: cy, lw, P: sh(band(C, 22)) }), pad = (w, C, t, ribs) => prism({ x, w, tone: hide, ribs, P: sh(band(C, -t)) });
-  const stem = (z) => prism({ x, w: 56, tone: metal, P: sh([[z - 28, 300], [z + 28, 300], [z + 28, 8], [z - 28, 8]]) });
-  // side profiles, z toward the front and y up: the seat dips and curls up at the back; the back and the head lean with it
+    // side profiles, z toward the front and y up: the seat dips and curls up at the back; the back and the head lean with it
   const seat = [[335, 372], [298, 396], [120, 372], [-100, 322], [-215, 304], [-262, 334]], back = [[-268, 356], [-334, 474], [-394, 604], [-434, 704]], head = [[-442, 726], [-478, 806], [-502, 886]];
-  let f = disc(zo - 20, 560, 2, glow) + disc(zo - 20, 350, 5, star(5)) + stem(-20);
+  let f = disc(zo - 20, 560, 2, glow) + base(-20, 5, 345, 18);
   f += shell(660, seat) + pad(600, [[300, 404], [120, 380], [-100, 330], [-200, 314]], 108, 120);
   f += shell(660, back) + pad(600, [[-258, 372], [-326, 478], [-386, 606], [-424, 700]], 100, 120);
   f += shell(620, head, 5) + pad(560, [[-434, 730], [-470, 808], [-492, 880]], 92);
@@ -2256,7 +2258,7 @@ function chair2(x, key, ott) {
   [-1, 1].forEach((sx) => (f += prism({ x: x + sx * 175, w: 34, tone: metal, P: sh([[-384, 548], [-492, 792], [-512, 783], [-404, 539]]) })));
   // pad arms that join the seat shell to the back shell
   [-1, 1].forEach((sx) => (f += prism({ x: x + sx * 368, w: 84, tone: hide, edge: cy, lw: 4, P: sh([[-305, 520], [-110, 550], [110, 540], [205, 506], [190, 468], [-292, 468]]) })));
-  if (ott) f += disc(zo + 715, 255, 5, star(4)) + stem(715)
+  if (ott) f += base(715, 4, 250, 45)
     + shell(600, [[925, 394], [888, 368], [715, 352], [540, 362], [505, 388]], 5) + pad(540, [[888, 378], [715, 362], [545, 372]], 104, 120);
   return `<div class="obj unit" data-id="${key}" style="left:0;top:0;width:0;height:0;transform:translateZ(0px)">${f}</div>`;
 }
