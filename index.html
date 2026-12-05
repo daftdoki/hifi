@@ -33,6 +33,14 @@ body { background: linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 64px 
 .top .id { font: 500 11px var(--display); letter-spacing: .2em; text-transform: uppercase; color: var(--faint); }
 h1 { font: 600 clamp(19px, 3vw, 24px)/1.1 var(--display); letter-spacing: .09em; text-transform: uppercase; margin: 0; }
 .lede { color: var(--dim); margin: 8px 0 0; max-width: 78ch; font-size: 14px; }
+/* the page description, set as a dictionary entry: headword, pronunciation, part of speech, numbered senses */
+.def .hw { margin: 0 0 4px; }
+.def .hw b { font: 600 19px/1.2 Georgia, "Times New Roman", serif; color: var(--fg); letter-spacing: .01em; }
+.def .pr { margin: 0 6px; color: var(--faint); }
+.def .hw i { font-family: Georgia, "Times New Roman", serif; }
+.def ol { margin: 0; padding: 0; list-style: none; counter-reset: sense; }
+.def li { counter-increment: sense; padding-left: 22px; text-indent: -22px; line-height: 1.5; }
+.def li::before { content: counter(sense); display: inline-block; width: 22px; text-indent: 0; font-weight: 700; color: var(--fg); }
 .layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px; margin-top: 20px; align-items: start; }
 @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
 .stagewrap { padding: 10px 12px 12px; min-width: 0; background-color: transparent; }
@@ -630,7 +638,8 @@ body { min-height: 100vh; }
 
 <div class="wrap">
   <div class="top"><h1>Daft Hifi</h1><span class="rule"></span><span class="id">System detail</span></div>
-  <p class="lede">Every component, where it stands and what it is wired to. Tap one in the room or pick it from the list. Tap the chair to come back to this view.</p>
+  <div class="lede def"><p class="hw"><b>hi&middot;fi</b> <span class="pr">/&#x2c8;ha&#x26a; &#x2cc;fa&#x26a;/</span> <i>noun</i></p>
+    <ol><li>A time machine.</li><li>A portal to another place and time.</li><li>An antidepressant or a meditative device used for recovery and focus.</li><li>A source of energy.</li></ol></div>
   <div class="layout">
     <div class="stagewrap frame">
       <div class="hd"><span class="t">Room</span><span class="i">Pick a view. Drag to pan.</span></div>
