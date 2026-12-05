@@ -32,13 +32,14 @@ body { background: linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 64px 
 h1 { font: 600 clamp(19px, 3vw, 24px)/1.1 var(--display); letter-spacing: .09em; text-transform: uppercase; margin: 0; }
 .lede { color: var(--dim); margin: 8px 0 0; max-width: 78ch; font-size: 14px; }
 /* the page description, set as a dictionary entry: headword, pronunciation, part of speech, numbered senses */
-.def .hw { margin: 0 0 4px; }
-.def .hw b { font: 600 19px/1.2 Georgia, "Times New Roman", serif; color: var(--fg); letter-spacing: .01em; }
+.def { font-size: 12px; }
+.def .hw { margin: 0 0 3px; }
+.def .hw b { font: 600 16px/1.2 Georgia, "Times New Roman", serif; color: var(--fg); letter-spacing: .01em; }
 .def .pr { margin: 0 6px; color: var(--faint); }
 .def .hw i { font-family: Georgia, "Times New Roman", serif; }
 .def ol { margin: 0; padding: 0; list-style: none; counter-reset: sense; }
-.def li { counter-increment: sense; padding-left: 22px; text-indent: -22px; line-height: 1.5; }
-.def li::before { content: counter(sense); display: inline-block; width: 22px; text-indent: 0; font-weight: 700; color: var(--fg); }
+.def li { counter-increment: sense; padding-left: 18px; text-indent: -18px; line-height: 1.45; }
+.def li::before { content: counter(sense); display: inline-block; width: 18px; text-indent: 0; font-weight: 700; color: var(--fg); }
 .layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px; margin-top: 20px; align-items: start; }
 @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
 .stagewrap { padding: 10px 12px 12px; min-width: 0; background-color: transparent; }
